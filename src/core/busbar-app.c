@@ -1218,7 +1218,8 @@ busbar_app_rename_async(
 		return;
 	}
 	identity = busbar_device_get_identity(found);
-	save_name(self, task, "names", identity, *clean != '\0' ? clean : NULL);
+	/* its own name is no name of the user's */
+	save_name(self, task, "names", identity, *clean != '\0' && g_strcmp0(clean, found->model) != 0 ? clean : NULL);
 }
 
 /**

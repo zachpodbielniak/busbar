@@ -583,7 +583,7 @@ busbar_theme_get_gtk_css(
 	/* text on a panel is the window's text */
 	static const gchar * const same_as_text[] =
 	{
-		"view_fg_color", "headerbar_fg_color", "sidebar_fg_color", "card_fg_color", "popover_fg_color", "dialog_fg_color"
+		"view_fg_color", "headerbar_fg_color", "sidebar_fg_color", "secondary_sidebar_fg_color", "card_fg_color", "popover_fg_color", "dialog_fg_color"
 	};
 	GString *css;
 	guint i;
@@ -600,8 +600,12 @@ busbar_theme_get_gtk_css(
 		g_string_append_printf(css, "@define-color %s %s;\n", color_names[i], self->colors[i]);
 	for (i = 0; i < G_N_ELEMENTS(same_as_text); i++)
 		g_string_append_printf(css, "@define-color %s %s;\n", same_as_text[i], self->colors[BUSBAR_COLOR_WINDOW_FG]);
-	g_string_append_printf(css, "@define-color dialog_bg_color %s;\n@define-color destructive_color %s;\n",
-	                       self->colors[BUSBAR_COLOR_POPOVER_BG], self->colors[BUSBAR_COLOR_ERROR]);
+	g_string_append_printf(css, "@define-color dialog_bg_color %s;\n@define-color secondary_sidebar_bg_color %s;\n@define-color destructive_color %s;\n",
+	                       self->colors[BUSBAR_COLOR_POPOVER_BG], self->colors[BUSBAR_COLOR_SIDEBAR_BG], self->colors[BUSBAR_COLOR_ERROR]);
+	/* libadwaita mixes its own text colours from the backgrounds */
+	g_string_append_printf(css, ":root { --accent-color: %s; --success-color: %s; --warning-color: %s; --error-color: %s; }\n",
+	                       self->colors[BUSBAR_COLOR_ACCENT], self->colors[BUSBAR_COLOR_SUCCESS], self->colors[BUSBAR_COLOR_WARNING],
+	                       self->colors[BUSBAR_COLOR_ERROR]);
 	return g_string_free_and_steal(css);
 }
 

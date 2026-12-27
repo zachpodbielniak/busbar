@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=busbar
+GenericName=Connected hardware
+Comment=See what is plugged in, and whether it runs at full speed
+Exec=busbar -b gtk
+Icon=org.busbar.Client
+Categories=System;GTK;
+Keywords=usb;pcie;speed;hardware;devices;ports;drives;
+StartupNotify=true

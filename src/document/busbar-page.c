@@ -1040,7 +1040,7 @@ static const struct
 	{ "devices", "Devices", "Every device, with the speed it runs at and could", "view-list-symbolic", build_devices },
 	{ "tree", "Tree", "What is plugged into what, hubs included", "view-continuous-symbolic", build_tree },
 	{ "device", "Device", "One device in full", "dialog-information-symbolic", build_device },
-	{ "ports", "Ports", "Every port, what it can do and what is in it", "drive-removable-media-usb-symbolic", build_ports },
+	{ "ports", "Ports", "Every port, what it can do and what is in it", "media-removable-symbolic", build_ports },
 	{ "board", "Board", "The board, and where PCIe lanes come from", "computer-symbolic", build_board },
 	{ "memory", "Memory", "Memory modules, running and rated speed", "media-flash-symbolic", build_memory },
 	{ "power", "Power", "USB-C sockets, chargers and batteries", "battery-symbolic", build_power },

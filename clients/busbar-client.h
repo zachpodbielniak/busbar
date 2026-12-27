@@ -21,11 +21,17 @@ typedef struct
 	const gchar  *theme;	/* NULL when not given */
 	gboolean      show_all;
 	gboolean      show_ids;
+	gboolean      yes;	/* do not ask */
+	gboolean      quiet;
+	gboolean      open;	/* open the browser */
 	gchar       **words;	/* the command and what follows it */
 } ClientOptions;
 
+/* Each runs until it is done and returns the exit status.  @app is loaded
+ * already: its settings and themes are there. */
 int
 busbar_cli_run(
+	BusbarApp           *app,
 	const ClientOptions *options
 );
 

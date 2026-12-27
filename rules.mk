@@ -51,8 +51,16 @@ $(BIN_TARGET): $(CLIENT_OBJECTS) $(LIB_STATIC) $(YAML_GLIB_LIB)
 # Tests link the static library, so they can also reach internal functions.
 $(OUTDIR)/tests/%: tests/%.c $(LIB_STATIC) $(YAML_GLIB_LIB) $(BUILD_FLAGS_STAMP)
 	@mkdir -p $(@D)
-	$(CC) $(LIB_CFLAGS) -Itests -DBUSBAR_TEST_FIXTURES='"$(CURDIR)/tests/fixtures"' -MMD -MP $< -o $@ \
+	$(CC) $(LIB_CFLAGS) -Itests -DBUSBAR_TEST_FIXTURES='"$(CURDIR)/tests/fixtures"' \
+		-DBUSBAR_TEST_BINARY='"$(abspath $(BIN_TARGET))"' -MMD -MP $< -o $@ \
 		$(LDFLAGS_SAN) $(LIB_STATIC) $(YAML_GLIB_LIB) $(LIB_PKG_LIBS) $(OPT_LIBS) -lm
+
+# this one runs the binary
+$(OUTDIR)/tests/test-cli: | $(BIN_TARGET)
+
+$(WATCH_UNIT): data/busbar-watch.service.in config.mk
+	@mkdir -p $(@D)
+	sed -e 's|@BINDIR@|$(BINDIR)|g' $< > $@
 
 $(PC_FILE): busbar.pc.in config.mk
 	@mkdir -p $(@D)
@@ -67,7 +75,7 @@ clean-all:  ## Remove every build, and yaml-glib's
 	@if test -f $(YAML_GLIB_DIR)/Makefile; then $(MAKE) -C $(YAML_GLIB_DIR) clean-all; fi
 
 .PHONY: install uninstall
-install: all  ## Install the binary, library, headers and pkg-config file
+install: all  ## Install the binary, library, headers, pkg-config file and user unit
 	$(INSTALL) -d $(DESTDIR)$(BINDIR) $(DESTDIR)$(LIBDIR) $(DESTDIR)$(PKGCONFIGDIR)
 	$(INSTALL) -m 755 $(BIN_TARGET) $(DESTDIR)$(BINDIR)/busbar
 	$(INSTALL) -m 755 $(LIB_SHARED) $(DESTDIR)$(LIBDIR)/
@@ -75,9 +83,11 @@ install: all  ## Install the binary, library, headers and pkg-config file
 	ln -sf $(notdir $(LIB_SHARED)) $(DESTDIR)$(LIBDIR)/$(LIB_SONAME)
 	ln -sf $(LIB_SONAME) $(DESTDIR)$(LIBDIR)/$(LIB_DEVLINK)
 	$(INSTALL) -m 644 $(PC_FILE) $(DESTDIR)$(PKGCONFIGDIR)/
+	$(INSTALL) -D -m 644 $(WATCH_UNIT) $(DESTDIR)$(USERUNITDIR)/busbar-watch.service
 	@for h in $(PUBLIC_HEADERS); do \
 		$(INSTALL) -D -m 644 $$h $(DESTDIR)$(INCLUDEDIR)/busbar-$(API_VERSION)/$${h#src/} || exit 1; done
 	$(INSTALL) -D -m 644 $(VERSION_H) $(DESTDIR)$(INCLUDEDIR)/busbar-$(API_VERSION)/busbar-version.h
 uninstall:  ## Remove what install put in place
 	rm -f $(DESTDIR)$(BINDIR)/busbar $(DESTDIR)$(LIBDIR)/$(LIB_BASENAME).* $(DESTDIR)$(PKGCONFIGDIR)/$(notdir $(PC_FILE))
+	rm -f $(DESTDIR)$(USERUNITDIR)/busbar-watch.service
 	rm -rf $(DESTDIR)$(INCLUDEDIR)/busbar-$(API_VERSION)

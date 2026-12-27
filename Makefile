@@ -30,14 +30,21 @@ LIB_SOURCES := \
 	src/probe/busbar-bluetooth.c \
 	src/probe/busbar-assemble.c \
 	src/probe/busbar-probe.c \
+	src/probe/busbar-monitor.c \
 	src/history/busbar-event.c \
+	src/history/busbar-history.c \
+	src/config/busbar-config.c \
+	src/fleet/busbar-fleet.c \
+	src/action/busbar-action.c \
+	src/action/busbar-eject.c \
 	src/rules/busbar-issue.c \
 	src/rules/busbar-query.c \
 	src/theme/busbar-theme.c \
 	src/document/busbar-document.c \
 	src/document/busbar-render.c \
 	src/document/busbar-page.c \
-	src/document/busbar-data.c
+	src/document/busbar-data.c \
+	src/core/busbar-app.c
 
 PUBLIC_HEADERS := \
 	src/busbar.h \
@@ -53,14 +60,18 @@ PUBLIC_HEADERS := \
 	src/theme/busbar-theme.h \
 	src/document/busbar-document.h \
 	src/document/busbar-page.h \
-	src/util/busbar-output.h
+	src/util/busbar-output.h \
+	src/config/busbar-config.h \
+	src/fleet/busbar-fleet.h \
+	src/action/busbar-action.h \
+	src/core/busbar-app.h
 
 # ── the binary (presentation only) ─────────────────────────────────────
 CLIENT_SOURCES := \
 	clients/main.c \
 	clients/cli/busbar-cli.c
 
-TESTS := test-core test-io test-rules test-probe
+TESTS := test-core test-io test-rules test-probe test-app test-cli
 
 LIB_OBJECTS    := $(LIB_SOURCES:src/%.c=$(OBJDIR)/lib/%.o)
 CLIENT_OBJECTS := $(CLIENT_SOURCES:clients/%.c=$(OBJDIR)/clients/%.o)
@@ -69,7 +80,7 @@ TEST_BINS      := $(TESTS:%=$(OUTDIR)/tests/%)
 include rules.mk
 
 .PHONY: all lib
-all: lib $(BIN_TARGET)  ## Build the library and the binary (default)
+all: lib $(BIN_TARGET) $(WATCH_UNIT)  ## Build the library and the binary (default)
 lib: $(LIB_STATIC) $(LIB_SHARED) $(PC_FILE)  ## Build the library only
 
 # Each test runs in a private HOME, without the session's bus or display.

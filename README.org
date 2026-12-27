@@ -4,7 +4,7 @@
 
 Your 10 Gbps drive is running at 5 Gbps because of the port it is in. =lsusb= will not tell you that. busbar puts every device next to the link it is really using, and says in one sentence what holds it back and what to try.
 
-One program, three faces over one library: a command line, a terminal interface (=-b tui=) and a GTK window (=-b gtk=). It only reads; it never changes a driver, a setting or a device.
+One program, three faces over one library: a command line, a terminal interface (=-b tui=) and a GTK window (=-b gtk=). It only reads, with one exception that asks first: ejecting a removable drive.
 
 * Try it
 
@@ -13,6 +13,8 @@ busbar                               # counts, and what is worth a look
 busbar list bus:usb                  # everything on USB, with running and possible speed
 busbar is:slow                       # only what runs below its best
 busbar ports is:free                 # where something fast could go
+busbar watch                         # what is plugged in and out, as it happens
+busbar eject "USB stick"             # unmount it and turn it off
 busbar report -o report.html         # everything, in one file to send
 #+end_src
 
@@ -20,7 +22,7 @@ Every query also comes as Markdown, org, HTML, JSON, YAML or CSV with =-f=. It r
 
 * Status
 
-The library and the command line work. The event log, safe eject, the fleet view, the terminal interface and the GTK window are next, in that order: see [[file:docs/roadmap.org][the roadmap]].
+The library and the command line are complete, with the event log, safe eject and the fleet view. The terminal interface and the GTK window are next, in that order: see [[file:docs/roadmap.org][the roadmap]].
 
 * Build
 

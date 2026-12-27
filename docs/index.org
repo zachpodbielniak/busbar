@@ -6,6 +6,10 @@
 - [[file:cli/commands.org][Command line]]: commands, options, filters, exit status
 - [[file:reports/formats.org][Reports and formats]]: HTML, Markdown, org, and the shape of the data
 - [[file:themes/themes.org][Themes]]: the built-in ones and your own
+- [[file:configuration/settings.org][Settings]]: every setting, names and places
+- [[file:history/log.org][Event log]]: recording, dropouts, notifications
+- [[file:eject/eject.org][Safe eject]]: what it does and refuses
+- [[file:fleet/fleet.org][Fleet]]: several computers in one list
 - [[file:data-sources/sources.org][Data sources]]: where each value comes from, and what can be wrong
 
 * Building on it

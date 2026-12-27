@@ -1,0 +1,44 @@
+#+title: Settings
+#+description: Every setting, and where they are kept
+#+authors: Zach Podbielniak
+
+Settings live in =$XDG_CONFIG_HOME/busbar/config.yaml= (=busbar config path= prints it). The file is optional: what it leaves out has its default. =busbar config= prints all of them as such a file.
+
+#+begin_src bash
+busbar config get general.theme
+busbar config set general.theme nord
+#+end_src
+
+=config set= checks the value, changes that one line and keeps your comments and any key it does not know. A value that makes no sense is reported and its default used, so a mistake never stops busbar.
+
+| Setting | Default | What it does |
+|---------+---------+--------------|
+| =general.backend= | cli | The client =busbar= starts without -b |
+| =general.theme= | system | Colours; =busbar themes= lists them |
+| =general.refresh_seconds= | 30 | How often an open client scans again on its own, for what announces no change; 0 for never |
+| =general.show_all= | false | List hubs and controllers too |
+| =history.enabled= | true | Keep a log of what is plugged in and out |
+| =history.days= | 30 | How long the log goes back |
+| =history.max_events= | 5000 | The most entries the log keeps |
+| =history.dropout_seconds= | 60 | A drive that is back within this time dropped out |
+| =notify.dropouts= | true | Notify when a drive drops out |
+| =notify.slow_links= | true | Notify when something is plugged in and runs below its best |
+| =notify.connections= | false | Notify of everything plugged in or out |
+| =fleet.folder= | empty | A folder your computers share, for the fleet page; empty for none |
+| =fleet.publish= | true | Put this computer's report in that folder |
+| =fleet.name= | empty | This computer's name there; empty for its host name |
+| =search.url= | https://duckduckgo.com/?q=%s | Where to search for a device; %s is what is searched for |
+| =mcp.enabled= | false | Let =busbar mcp= answer AI agents |
+
+* Names and places
+
+=names.yaml= in the same folder holds what =busbar name= and =busbar place= save. A name belongs to the device and follows it to another port when it has a serial number; a place belongs to the port. The keys are hashes, so the file holds no serial number.
+
+* Where things are
+
+| Path | Holds |
+|------+-------|
+| =$XDG_CONFIG_HOME/busbar/config.yaml= | settings |
+| =$XDG_CONFIG_HOME/busbar/names.yaml= | your names and places |
+| =$XDG_CONFIG_HOME/busbar/themes/= | your [[file:../themes/themes.org][themes]] |
+| =$XDG_STATE_HOME/busbar/events.jsonl= | the [[file:../history/log.org][event log]] |

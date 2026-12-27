@@ -35,6 +35,7 @@ G_BEGIN_DECLS
  * @BUSBAR_PAGE_STORAGE: drives and their health
  * @BUSBAR_PAGE_ISSUES: what is wrong and what to try
  * @BUSBAR_PAGE_LOG: what was plugged in and out
+ * @BUSBAR_PAGE_FLEET: the computers that share a folder with this one
  * @BUSBAR_N_PAGES: how many there are
  */
 typedef enum
@@ -50,6 +51,7 @@ typedef enum
 	BUSBAR_PAGE_STORAGE,
 	BUSBAR_PAGE_ISSUES,
 	BUSBAR_PAGE_LOG,
+	BUSBAR_PAGE_FLEET,
 	BUSBAR_N_PAGES
 } BusbarPage;
 
@@ -57,7 +59,9 @@ typedef enum
  * BusbarState:
  * @snapshot: what the last scan saw
  * @events: (element-type BusbarEvent): the log, oldest first
- * @issues: (element-type BusbarIssue): what the rules make of both
+ * @fleet: (element-type BusbarMachine): what other computers wrote
+ * @issues: (element-type BusbarIssue): what the rules make of the scan
+ *   and the log
  *
  * Everything a page is made of.  It never changes; a new scan makes a new
  * one.
@@ -66,6 +70,7 @@ struct _BusbarState
 {
 	BusbarSnapshot *snapshot;
 	GPtrArray      *events;
+	GPtrArray      *fleet;
 	GPtrArray      *issues;
 	/*< private >*/
 	gint            ref_count;
@@ -111,7 +116,8 @@ busbar_state_get_type(void) G_GNUC_CONST;
 BusbarState *
 busbar_state_new(
 	BusbarSnapshot *snapshot,
-	GPtrArray      *events
+	GPtrArray      *events,
+	GPtrArray      *fleet
 );
 
 BusbarState *

@@ -91,6 +91,11 @@ busbar_event_kind_get_label(
 	BusbarEventKind kind
 );
 
+gchar *
+busbar_event_to_json(
+	const BusbarEvent *event
+);
+
 G_DEFINE_AUTOPTR_CLEANUP_FUNC(BusbarEvent, busbar_event_free)
 
 G_END_DECLS

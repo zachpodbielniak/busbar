@@ -76,6 +76,12 @@ busbar_io_list(
 );
 
 gboolean
+busbar_io_make_folder(
+	const gchar  *path,
+	GError      **error
+);
+
+gboolean
 busbar_io_write(
 	const gchar  *path,
 	const gchar  *contents,

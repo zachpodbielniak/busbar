@@ -29,6 +29,7 @@ typedef struct _BusbarIssue    BusbarIssue;
 typedef struct _BusbarQuery    BusbarQuery;
 typedef struct _BusbarEvent    BusbarEvent;
 typedef struct _BusbarState    BusbarState;
+typedef struct _BusbarMachine  BusbarMachine;
 typedef struct _BusbarCell     BusbarCell;
 typedef struct _BusbarRow      BusbarRow;
 typedef struct _BusbarBlock    BusbarBlock;

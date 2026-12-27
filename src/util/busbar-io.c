@@ -351,6 +351,31 @@ busbar_io_read(
 }
 
 /*
+ * busbar_io_make_folder:
+ * @path: a folder
+ * @error: return location for an error
+ *
+ * Makes @path and what is above it, for the user alone.
+ *
+ * Returns: whether it is there now
+ */
+gboolean
+busbar_io_make_folder(
+	const gchar  *path,
+	GError      **error
+){
+	gint saved;
+
+	busbar_io_assert_worker("busbar_io_make_folder()");
+	if (g_mkdir_with_parents(path, 0700) == 0)
+		return TRUE;
+	saved = errno;
+	g_set_error(error, G_FILE_ERROR, (gint)g_file_error_from_errno(saved),
+	            "Cannot make the directory %s: %s", path, g_strerror(saved));
+	return FALSE;
+}
+
+/*
  * busbar_io_write:
  * @path: a file; its directory is made when it is missing
  * @contents: what to write
@@ -372,20 +397,14 @@ busbar_io_write(
 	GError      **error
 ){
 	g_autofree gchar *dir = NULL;
-	gint saved;
 
 	busbar_io_assert_worker("busbar_io_write()");
 	g_return_val_if_fail(path != NULL, FALSE);
 	g_return_val_if_fail(contents != NULL, FALSE);
 
 	dir = g_path_get_dirname(path);
-	if (g_mkdir_with_parents(dir, 0700) != 0)
-	{
-		saved = errno;
-		g_set_error(error, G_FILE_ERROR, (gint)g_file_error_from_errno(saved),
-		            "Cannot make the directory %s: %s", dir, g_strerror(saved));
+	if (!busbar_io_make_folder(dir, error))
 		return FALSE;
-	}
 	return g_file_set_contents_full(path, contents, length,
 	                                G_FILE_SET_CONTENTS_CONSISTENT | G_FILE_SET_CONTENTS_DURABLE,
 	                                mode, error);

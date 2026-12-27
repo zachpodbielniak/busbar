@@ -526,6 +526,36 @@ put_log(
 }
 
 static void
+put_fleet(
+	Data *d
+){
+	guint i;
+
+	begin_array(d, "computers");
+	for (i = 0; i < d->state->fleet->len; i++)
+	{
+		const BusbarMachine *machine = (const BusbarMachine *)g_ptr_array_index(d->state->fleet, i);
+		g_autofree gchar *time = machine->taken_at > 0 ? iso_time(machine->taken_at) : NULL;
+		g_autofree gchar *hay = g_strjoin(" ", machine->name, machine->worst != NULL ? machine->worst : "", NULL);
+
+		if (!busbar_query_matches_text(d->query, hay))
+			continue;
+		json_builder_begin_object(d->json);
+		put_string(d, "name", machine->name);
+		put_string(d, "taken_at", time);
+		put_int(d, "devices", machine->devices, -1);
+		put_int(d, "links", machine->links, -1);
+		put_int(d, "links_at_full_speed", machine->full, -1);
+		put_int(d, "bad", machine->bad, -1);
+		put_int(d, "warning", machine->warnings, -1);
+		put_int(d, "info", machine->notes, -1);
+		put_string(d, "worst", machine->worst);
+		json_builder_end_object(d->json);
+	}
+	json_builder_end_array(d->json);
+}
+
+static void
 put_page(
 	Data       *d,
 	BusbarPage  page
@@ -565,6 +595,9 @@ put_page(
 		break;
 	case BUSBAR_PAGE_LOG:
 		put_log(d);
+		break;
+	case BUSBAR_PAGE_FLEET:
+		put_fleet(d);
 		break;
 	case BUSBAR_N_PAGES:
 	default:

@@ -70,6 +70,11 @@ busbar_io_read(
 	GError      **error
 );
 
+GPtrArray *
+busbar_io_list(
+	const gchar *path
+);
+
 gboolean
 busbar_io_write(
 	const gchar  *path,

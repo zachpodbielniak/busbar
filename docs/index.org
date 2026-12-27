@@ -2,6 +2,15 @@
 #+description: Entry point
 #+authors: Zach Podbielniak
 
+* Using it
+- [[file:cli/commands.org][Command line]]: commands, options, filters, exit status
+- [[file:reports/formats.org][Reports and formats]]: HTML, Markdown, org, and the shape of the data
+- [[file:themes/themes.org][Themes]]: the built-in ones and your own
+- [[file:data-sources/sources.org][Data sources]]: where each value comes from, and what can be wrong
+
+* Building on it
 - [[file:building.org][Building]]: packages, build switches, targets
+- [[file:embedding/embedding.org][Embedding]]: libbusbar in another program
+- [[file:architecture/overview.org][Architecture]]: how a scan becomes a page
 - [[file:architecture/threading.org][Threading]]: why nothing that blocks runs on the main thread, and how that is enforced
 - [[file:roadmap.org][Roadmap]]: what each version adds

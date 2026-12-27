@@ -11,6 +11,17 @@
 
 #include "core/busbar-types.h"
 #include "core/busbar-error.h"
+#include "model/busbar-speed.h"
+#include "model/busbar-device.h"
+#include "model/busbar-snapshot.h"
+#include "probe/busbar-probe.h"
+#include "history/busbar-event.h"
+#include "rules/busbar-issue.h"
+#include "rules/busbar-query.h"
+#include "theme/busbar-theme.h"
+#include "document/busbar-document.h"
+#include "document/busbar-page.h"
+#include "util/busbar-output.h"
 #include "busbar-version.h"
 
 #undef BUSBAR_INSIDE

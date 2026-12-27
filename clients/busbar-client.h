@@ -1,0 +1,32 @@
+/* busbar-client.h - what main() hands to the backend it picked
+ *
+ * Copyright (C) 2026 Zach Podbielniak
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+#ifndef BUSBAR_CLIENT_H
+#define BUSBAR_CLIENT_H
+
+#include <busbar.h>
+
+/* Exit statuses, the same for every command. */
+#define EXIT_DONE   (0)	/* it worked */
+#define EXIT_ISSUES (1)	/* `issues` found some, or something failed */
+#define EXIT_USAGE  (2)	/* the command line makes no sense */
+
+typedef struct
+{
+	const gchar  *format;	/* NULL when not given */
+	const gchar  *output;	/* NULL for stdout */
+	const gchar  *theme;	/* NULL when not given */
+	gboolean      show_all;
+	gboolean      show_ids;
+	gchar       **words;	/* the command and what follows it */
+} ClientOptions;
+
+int
+busbar_cli_run(
+	const ClientOptions *options
+);
+
+#endif /* BUSBAR_CLIENT_H */

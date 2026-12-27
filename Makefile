@@ -13,18 +13,54 @@ include config.mk
 LIB_SOURCES := \
 	src/core/busbar-error.c \
 	src/core/busbar-version.c \
-	src/util/busbar-io.c
+	src/util/busbar-io.c \
+	src/util/busbar-output.c \
+	src/model/busbar-speed.c \
+	src/model/busbar-device.c \
+	src/model/busbar-snapshot.c \
+	src/probe/busbar-source.c \
+	src/probe/busbar-parsers.c \
+	src/probe/busbar-usb.c \
+	src/probe/busbar-pci.c \
+	src/probe/busbar-storage.c \
+	src/probe/busbar-displays.c \
+	src/probe/busbar-network.c \
+	src/probe/busbar-system.c \
+	src/probe/busbar-power.c \
+	src/probe/busbar-bluetooth.c \
+	src/probe/busbar-assemble.c \
+	src/probe/busbar-probe.c \
+	src/history/busbar-event.c \
+	src/rules/busbar-issue.c \
+	src/rules/busbar-query.c \
+	src/theme/busbar-theme.c \
+	src/document/busbar-document.c \
+	src/document/busbar-render.c \
+	src/document/busbar-page.c \
+	src/document/busbar-data.c
 
 PUBLIC_HEADERS := \
 	src/busbar.h \
 	src/core/busbar-types.h \
-	src/core/busbar-error.h
+	src/core/busbar-error.h \
+	src/model/busbar-speed.h \
+	src/model/busbar-device.h \
+	src/model/busbar-snapshot.h \
+	src/probe/busbar-probe.h \
+	src/history/busbar-event.h \
+	src/rules/busbar-issue.h \
+	src/rules/busbar-query.h \
+	src/theme/busbar-theme.h \
+	src/document/busbar-document.h \
+	src/document/busbar-page.h \
+	src/util/busbar-output.h
 
 # ── the binary (presentation only) ─────────────────────────────────────
 CLIENT_SOURCES := \
-	clients/main.c
+	clients/main.c \
+	clients/cli/busbar-cli.c
 
-TESTS := test-core test-io
+TESTS := test-core test-io test-rules test-probe
 
 LIB_OBJECTS    := $(LIB_SOURCES:src/%.c=$(OBJDIR)/lib/%.o)
 CLIENT_OBJECTS := $(CLIENT_SOURCES:clients/%.c=$(OBJDIR)/clients/%.o)

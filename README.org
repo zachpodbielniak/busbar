@@ -6,9 +6,21 @@ Your 10 Gbps drive is running at 5 Gbps because of the port it is in. =lsusb= wi
 
 One program, three faces over one library: a command line, a terminal interface (=-b tui=) and a GTK window (=-b gtk=). It only reads; it never changes a driver, a setting or a device.
 
+* Try it
+
+#+begin_src bash
+busbar                               # counts, and what is worth a look
+busbar list bus:usb                  # everything on USB, with running and possible speed
+busbar is:slow                       # only what runs below its best
+busbar ports is:free                 # where something fast could go
+busbar report -o report.html         # everything, in one file to send
+#+end_src
+
+Every query also comes as Markdown, org, HTML, JSON, YAML or CSV with =-f=. It runs as an ordinary user, makes no network request, and leaves serial numbers out unless you pass =--ids=.
+
 * Status
 
-Early. Version 0.0.1 is the scaffold: the build, the library's threading foundation and its tests. The plan for each version is in [[file:docs/roadmap.org][the roadmap]].
+The library and the command line work. The event log, safe eject, the fleet view, the terminal interface and the GTK window are next, in that order: see [[file:docs/roadmap.org][the roadmap]].
 
 * Build
 

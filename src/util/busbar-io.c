@@ -390,3 +390,38 @@ busbar_io_write(
 	                                G_FILE_SET_CONTENTS_CONSISTENT | G_FILE_SET_CONTENTS_DURABLE,
 	                                mode, error);
 }
+
+static gint
+compare_names(
+	gconstpointer a,
+	gconstpointer b
+){
+	return strcmp(*(const gchar * const *)a, *(const gchar * const *)b);
+}
+
+/*
+ * busbar_io_list:
+ * @path: a folder
+ *
+ * Returns: (transfer full) (element-type utf8): the names in it, sorted;
+ *   empty when it is missing
+ */
+GPtrArray *
+busbar_io_list(
+	const gchar *path
+){
+	GPtrArray *names;
+	const gchar *name;
+	GDir *dir;
+
+	busbar_io_assert_worker("busbar_io_list");
+	names = g_ptr_array_new_with_free_func(g_free);
+	dir = g_dir_open(path, 0, NULL);
+	if (dir == NULL)
+		return names;
+	while ((name = g_dir_read_name(dir)) != NULL)
+		g_ptr_array_add(names, g_strdup(name));
+	g_dir_close(dir);
+	g_ptr_array_sort(names, compare_names);
+	return names;
+}

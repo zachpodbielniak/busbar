@@ -1,0 +1,36 @@
+#+title: Reports and formats
+#+description: What each output format is for, and the shape of the data
+#+authors: Zach Podbielniak
+
+Every page can be written in every format with =-f=, and =busbar report= puts all of them in one document.
+
+| Format | Made for |
+|--------+----------|
+| =text= | a terminal; fits its width |
+| =md= | an issue, a merge request, a wiki |
+| =org= | notes; a file with a =#+title:= |
+| =html= | sending or printing: one file, no script, nothing loaded from elsewhere |
+| =json=, =yaml= | scripts and agents |
+| =csv= | a spreadsheet: the page's table, with its section as the first column |
+
+HTML uses the colours of =--theme=. Without one it follows the reader's own light or dark setting.
+
+* The data
+
+JSON and YAML have the same shape. Every answer starts with:
+
+| Field | Meaning |
+|-------+---------|
+| =schema= | 1; goes up only when a field goes away or changes its meaning |
+| =busbar= | the version that wrote it |
+| =taken_at= | when, in UTC |
+| =host= | the computer's name |
+| =scan_notes= | what could not be read, and why |
+
+After that comes the page: =devices=, =device=, =ports=, =board= with =pcie_devices=, =modules=, =power=, =adapters=, =drives=, =issues= or =events=. In a report each page sits under its own name. A value that is not known is =null=; it is never guessed and never left out. New fields may appear at any time, so read by name.
+
+* Privacy
+
+Serial numbers and hardware addresses are left out of every format unless =--ids= is given. The computer's name is in a report: look before you send one.
+
+A cell in CSV that a spreadsheet would run as a formula starts with an apostrophe.

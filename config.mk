@@ -10,7 +10,7 @@
 # ── Project ────────────────────────────────────────────────────────────
 PROJECT_NAME  := busbar
 VERSION_MAJOR := 0
-VERSION_MINOR := 4
+VERSION_MINOR := 5
 VERSION_MICRO := 0
 VERSION       := $(VERSION_MAJOR).$(VERSION_MINOR).$(VERSION_MICRO)
 API_VERSION   := 1.0
@@ -91,6 +91,19 @@ ifeq ($(DRM),1)
     OPT_LIBS   += $(call pkg_libs,libdrm)
 endif
 
+# MCP=0|1  `busbar mcp`, which answers AI agents, through mcp-glib.  It is
+#          linked in privately; with 0 the library says it has none.
+MCP_PKG_DEPS := libsoup-3.0 libdex-1
+MCP_GLIB_DIR := deps/mcp-glib
+MCP ?= $(if $(wildcard $(MCP_GLIB_DIR)/Makefile),$(call pkg_exists,$(MCP_PKG_DEPS)),0)
+ifeq ($(MCP),1)
+    MCP_GLIB_LIB := $(MCP_GLIB_DIR)/build/libmcp-glib-1.0.a
+    OPT_CFLAGS += -DBUSBAR_HAVE_MCP=1 -isystem $(MCP_GLIB_DIR)/src $(call pkg_cflags,$(MCP_PKG_DEPS))
+    OPT_LIBS   += $(call pkg_libs,$(MCP_PKG_DEPS))
+endif
+# the archives inside libbusbar, in link order
+DEP_LIBS := $(MCP_GLIB_LIB) $(YAML_GLIB_LIB)
+
 # ── Frontends (binary only) ────────────────────────────────────────────
 #
 # Auto-detected.  A build with both off still gives the library and the
@@ -126,6 +139,8 @@ LIB_SONAME   := $(LIB_BASENAME).so.0
 LIB_SHARED   := $(OUTDIR)/$(LIB_BASENAME).so.$(VERSION)
 LIB_DEVLINK  := $(LIB_BASENAME).so
 PC_FILE      := $(OUTDIR)/busbar-$(API_VERSION).pc
+GIR_FILE     := $(OUTDIR)/Busbar-$(API_VERSION).gir
+TYPELIB      := $(OUTDIR)/Busbar-$(API_VERSION).typelib
 WATCH_UNIT   := $(OUTDIR)/busbar-watch.service
 USERUNITDIR  ?= $(PREFIX)/lib/systemd/user
 BIN_TARGET   := $(OUTDIR)/busbar
@@ -134,5 +149,5 @@ VERSION_H    := $(OUTDIR)/busbar-version.h
 # ── Fedora packages ────────────────────────────────────────────────────
 FEDORA_REQUIRED := gcc make pkgconf-pkg-config glib2-devel json-glib-devel libyaml-devel
 FEDORA_CLIENTS  := gtk4-devel libadwaita-devel ncurses-devel
-FEDORA_OPTIONAL := libdrm-devel gobject-introspection-devel
+FEDORA_OPTIONAL := libdrm-devel libsoup3-devel libdex-devel gobject-introspection-devel
 FEDORA_RUNTIME  := hwdata iw udisks2 bluez

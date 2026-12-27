@@ -25,11 +25,11 @@ Every query also comes as Markdown, org, HTML, JSON, YAML or CSV with =-f=. It r
 
 * Status
 
-The library and the command line are complete, with the event log, safe eject and the fleet view. So are the terminal interface and the GTK window. An MCP server is next: see [[file:docs/roadmap.org][the roadmap]].
+The library and the command line are complete, with the event log, safe eject and the fleet view. So are the terminal interface, the GTK window and the [[file:docs/mcp/mcp.org][MCP server]] for AI agents. What may come later is in [[file:docs/roadmap.org][the roadmap]].
 
 * Build
 
-Fedora packages: =gcc make pkgconf-pkg-config glib2-devel json-glib-devel libyaml-devel=, for the interfaces =gtk4-devel libadwaita-devel ncurses-devel=, and optionally =libdrm-devel= for display refresh rates.
+Fedora packages: =gcc make pkgconf-pkg-config glib2-devel json-glib-devel libyaml-devel=, for the interfaces =gtk4-devel libadwaita-devel ncurses-devel=, and optionally =libdrm-devel= for display refresh rates, =libsoup3-devel libdex-devel= for the MCP server and =gobject-introspection-devel= for =make gir=.
 
 #+begin_src bash
 git submodule update --init

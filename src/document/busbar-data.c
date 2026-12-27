@@ -623,7 +623,6 @@ put_page(
 	case BUSBAR_PAGE_FLEET:
 		put_fleet(d);
 		break;
-	case BUSBAR_N_PAGES:
 	default:
 		break;
 	}

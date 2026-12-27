@@ -37,7 +37,6 @@ G_BEGIN_DECLS
  * @BUSBAR_PAGE_ISSUES: what is wrong and what to try
  * @BUSBAR_PAGE_LOG: what was plugged in and out
  * @BUSBAR_PAGE_FLEET: the computers that share a folder with this one
- * @BUSBAR_N_PAGES: how many there are
  */
 typedef enum
 {
@@ -53,9 +52,11 @@ typedef enum
 	BUSBAR_PAGE_STORAGE,
 	BUSBAR_PAGE_ISSUES,
 	BUSBAR_PAGE_LOG,
-	BUSBAR_PAGE_FLEET,
-	BUSBAR_N_PAGES
+	BUSBAR_PAGE_FLEET
 } BusbarPage;
+
+/* outside the enumeration: inside, bindings would name its members badly */
+#define BUSBAR_N_PAGES (BUSBAR_PAGE_FLEET + 1)
 
 /**
  * BusbarState:

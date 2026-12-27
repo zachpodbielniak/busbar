@@ -10,6 +10,8 @@
 
 #include "busbar-client.h"
 
+#include <gio/gunixinputstream.h>
+#include <gio/gunixoutputstream.h>
 #include <glib-unix.h>
 #include <string.h>
 #include <sys/ioctl.h>
@@ -537,6 +539,47 @@ run_watch(
 	busbar_app_start_watching(cli->app);
 }
 
+/* ── mcp ─────────────────────────────────────────────────────────────── */
+
+static void
+on_served(
+	GObject      *source,
+	GAsyncResult *result,
+	gpointer      user_data
+){
+	Cli *cli = (Cli *)user_data;
+	g_autoptr(GError) error = NULL;
+
+	if (!busbar_mcp_serve_finish(BUSBAR_APP(source), result, &error) && !g_error_matches(error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+	{
+		g_printerr("busbar: %s\n", error->message);
+		cli->status = EXIT_ISSUES;
+	}
+	g_main_loop_quit(cli->loop);
+}
+
+static gboolean
+on_stop(
+	gpointer user_data
+){
+	g_cancellable_cancel((GCancellable *)user_data);
+	return G_SOURCE_CONTINUE;
+}
+
+static void
+run_mcp(
+	Cli *cli
+){
+	g_autoptr(GInputStream) input = g_unix_input_stream_new(STDIN_FILENO, FALSE);
+	g_autoptr(GOutputStream) output = g_unix_output_stream_new(STDOUT_FILENO, FALSE);
+
+	g_autoptr(GCancellable) stop = g_cancellable_new();
+
+	g_unix_signal_add_full(G_PRIORITY_DEFAULT, SIGINT, on_stop, g_object_ref(stop), g_object_unref);
+	g_unix_signal_add_full(G_PRIORITY_DEFAULT, SIGTERM, on_stop, g_object_ref(stop), g_object_unref);
+	busbar_mcp_serve_async(cli->app, input, output, stop, on_served, cli);
+}
+
 /* ── the command line ────────────────────────────────────────────────── */
 
 static const Command commands[] =
@@ -548,6 +591,7 @@ static const Command commands[] =
 	{ "place", 2, TRUE, run_place, "busbar place DEVICE back|front|side|internal|auto" },
 	{ "search", 1, TRUE, run_search, "busbar search DEVICE [--open]" },
 	{ "themes", 0, FALSE, run_themes, "busbar themes" },
+	{ "mcp", 0, FALSE, run_mcp, "busbar mcp" },
 	{ "config", 0, FALSE, run_config, "busbar config [get KEY | set KEY VALUE | path]" }
 };
 

@@ -39,6 +39,13 @@ Run `make clean` and `make` as separate steps, never `make -j clean all`. Zero w
 - `src/busbar.h` - the umbrella header, the only one consumers include
 - `src/core/` - types, errors, version
 - `src/util/busbar-io.c` - worker threads, deadlines, guarded file access
+- `src/model/` - speeds, devices, ports, the snapshot (public structs, immutable once scanned)
+- `src/probe/` - collectors (worker threads), parsers (pure), `busbar-assemble.c` (joins them)
+- `src/rules/` - `busbar-issue.c` (every judgement and its advice), `busbar-query.c` (filters)
+- `src/document/` - `busbar-page.c` (what each page shows), `busbar-data.c` (JSON/YAML), `busbar-render.c`
+- `src/theme/`, `src/history/` - palettes; events
+- `clients/cli/` - the command line client
+- `tests/fixtures/*.tree` - invented computers as text; anything private in them holds the word SECRET
 - `clients/main.c` - options and the choice of frontend
 - `config.mk`, `rules.mk`, `Makefile` - configuration, rules, source lists and targets
 

@@ -1,0 +1,29 @@
+#+title: Where the data comes from
+#+description: Every source, what it gives and what happens without it
+#+authors: Zach Podbielniak
+
+busbar runs as an ordinary user and never asks for more. All of this is readable without root, except where it says so.
+
+| What | Source | Without it |
+|------+--------+------------|
+| USB speed in use | =/sys/bus/usb/devices/*/speed= | |
+| USB top speed | =bos_descriptors=, the device's own capability list | taken as the speed in use |
+| USB ports, free ones too | =usbN-portM= with =connect_type= and =peer= | only ports with something in them |
+| PCIe link and slot | =current_link_*=, =max_link_*= of the device and of the bridge above it | |
+| Where lanes come from | the root port's number (Intel), the chipset's switch (AMD) | "unknown" |
+| Names | =hwdata= (=pci.ids=, =usb.ids=) | shown by number, with a note |
+| Memory | udev's copy of the firmware table; the table itself as root | the total only |
+| Drive health | UDisks2 over D-Bus, the values it has already read | no health |
+| Drive temperature | =hwmon= | |
+| Displays | EDID and libdrm | no refresh rate |
+| Wired link | =/sys/class/net=, and ethtool's ioctl for what both ends can do | the usual top speed of such adapters |
+| Wi-Fi | =iw= | no signal or standard |
+| USB-C and Power Delivery | =/sys/class/typec=, =power_supply= | no such page entries |
+| Bluetooth | BlueZ over D-Bus | not listed |
+
+* What can be wrong
+
+- Firmware names slots and places as it likes, and is often wrong. busbar shows a slot's name only when exactly one fits.
+- Some USB devices state a top speed they reach only with a different cable or mode.
+- A disk behind a USB adapter shows the adapter's link, not the disk's own.
+- UDisks2 reads a drive's health now and then, so it can be some minutes old.

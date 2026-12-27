@@ -1,0 +1,25 @@
+#+title: Using libbusbar in another program
+#+description: What a host needs to know
+#+authors: Zach Podbielniak
+
+Include =<busbar.h>= and link with =pkg-config --cflags --libs busbar-1.0=. A complete program is in [[file:../../examples/list-slow.c][examples/list-slow.c]].
+
+* The rules of the house
+
+- The library never blocks the thread that calls it. Whatever touches the disk, a bus or a program is an =_async= function with a =_finish=, and there is no other version.
+- A callback runs in the thread-default =GMainContext= of the caller, so a host with its own context gets its answers there.
+- A snapshot and a state never change once made. Keep one with =ref=, hand it to another thread, compare it with the next.
+- It prints nothing. Messages go through GLib's log with the domain =busbar=; failures come as a =GError= in =BUSBAR_ERROR=.
+- It includes no toolkit and needs no display.
+
+* What to call
+
+| To | Call |
+|----+------|
+| scan | =busbar_probe_scan_async()= |
+| judge it | =busbar_state_new()= |
+| get a page to draw | =busbar_page_build()= |
+| get a page as text or data | =busbar_page_render()= |
+| get everything in one file | =busbar_report_render()=, =busbar_output_write_async()= |
+| offer a search field | =busbar_query_new()=, or pass the text as a page's filter |
+| colour it | =busbar_theme_list_async()= |

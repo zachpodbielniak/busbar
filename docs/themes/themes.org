@@ -1,0 +1,40 @@
+#+title: Themes
+#+description: The built-in themes and how to write one
+#+authors: Zach Podbielniak
+
+The same 13 themes as lattice: =system=, =light=, =dark=, =catppuccin-mocha=, =catppuccin-latte=, =gruvbox-dark=, =nord=, =dracula=, =solarized-dark=, =solarized-light=, =tokyo-night=, =christmas-dark=, =christmas-light=. =busbar themes= lists them with your own.
+
+=system= uses the terminal's own palette, and the reader's light or dark setting in HTML.
+
+* Your own
+
+Put a file in =~/.config/busbar/themes/=. Its name without the ending is the theme's name; one named like a built-in theme takes its place. A theme file made for lattice works unchanged.
+
+#+begin_src css
+/* busbar-theme: label="Harbour" variant=dark */
+@define-color window_bg_color #10202a;
+@define-color window_fg_color #e6eef2;
+@define-color accent_color #5fd0c5;
+#+end_src
+
+Or as JSON:
+
+#+begin_src json
+{ "name": "Harbour", "variant": "dark",
+  "colors": { "window_bg_color": "#10202a", "accent_color": "#5fd0c5" } }
+#+end_src
+
+A colour you leave out comes from =light= or =dark=. Only =#rgb= and =#rrggbb= are read, and nothing but colours. A file with a mistake is skipped with a message on stderr.
+
+* The colours
+
+| Name | Used for |
+|------+----------|
+| =window_bg_color=, =window_fg_color= | background and text |
+| =view_bg_color=, =card_bg_color= | tables, tiles |
+| =headerbar_bg_color=, =sidebar_bg_color=, =popover_bg_color= | parts of a window |
+| =accent_color=, =accent_bg_color=, =accent_fg_color= | headings, what is chosen |
+| =success_color=, =warning_color=, =error_color=, =destructive_bg_color= | good, slow, bad, dangerous buttons |
+| =busbar_link=, =busbar_dim_fg=, =busbar_selection_bg=, =busbar_selection_fg= | links, side notes, the selected row |
+
+=lattice_link=, =lattice_dim_fg=, =lattice_bubble_own_bg= and =lattice_bubble_own_fg= are read as the last four.

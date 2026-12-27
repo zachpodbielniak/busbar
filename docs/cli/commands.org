@@ -1,0 +1,71 @@
+#+title: Command line
+#+description: Commands, options, exit status and examples
+#+authors: Zach Podbielniak
+
+* Commands
+
+=busbar [COMMAND] [FILTER...]=. Without a command it prints the summary. A filter alone lists what matches: =busbar is:slow=.
+
+| Command | Prints |
+|---------+--------|
+| =summary= | counts, and every issue |
+| =list= (or =devices=) | every device, with the speed it runs at and could |
+| =device NAME= | one device in full; a name, part of one, or an id from =list= |
+| =ports= | every port, what it can do and what is in it |
+| =board= | the board, and where PCIe lanes come from |
+| =memory= | memory modules, running and rated speed |
+| =power= | USB-C sockets, chargers with their profiles, batteries |
+| =network= | wired and Wi-Fi links |
+| =storage= | drives, their links and their health |
+| =issues= | what is wrong and what to try |
+| =log= | what was plugged in and out (recorded from version 0.2.0) |
+| =report= | every page in one document |
+| =themes= | the colour themes there are |
+
+* Options
+
+- =-f, --format= :: =text=, =md=, =org=, =html=, =json=, =yaml= or =csv=; see [[file:../reports/formats.org][formats]]
+- =-o, --output FILE= :: write there; the file's ending picks the format unless =-f= does
+- =--theme NAME= :: colours for text and HTML; see [[file:../themes/themes.org][themes]]
+- =-a, --all= :: list hubs and controllers too
+- =--ids= :: show serial numbers and addresses, which are otherwise left out everywhere
+- =-b, --backend= :: =cli= (default); =tui= and =gtk= come with later versions
+- =-h, --help=, =--version=, =--license=
+
+Colour is used only on a terminal, and not when =NO_COLOR= is set.
+
+* Exit status
+
+| Status | Meaning |
+|--------+---------|
+| 0 | done; for =issues=, none were found |
+| 1 | =issues= found some, or something failed |
+| 2 | the command line makes no sense |
+
+* Filters
+
+Words match anywhere in a device's name, maker, port or facts. Keys narrow by field, and a minus sign turns any part around.
+
+| Part | Matches |
+|------+---------|
+| =bus:usb= | the bus, by the start of its name |
+| =kind:storage= | what it is |
+| =vendor:samsung=, =vendor:046d= | who made it, by name or number |
+| =port:2-1= | the port it is on |
+| =speed:<5g= | the speed it runs at; =<=, =<==, =>=, =>== or none, with =m= or =g= |
+| =is:slow= | runs below its own best |
+| =is:problem= | has no driver |
+| =is:removable=, =is:connected=, =is:off=, =is:hidden= | its state |
+| =is:free= | a port with nothing in it |
+
+A serial number is never matched, so a filter cannot be used to guess one.
+
+* Examples
+
+#+begin_src bash
+busbar list bus:usb -kind:keyboard
+busbar device "990 PRO"
+busbar ports is:free -f json | yq '.ports[].name'
+busbar report -o report.html --theme nord
+busbar issues >/dev/null || echo "something needs a look"
+#+end_src

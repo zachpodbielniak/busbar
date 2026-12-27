@@ -1,0 +1,91 @@
+# An invented Intel desktop, for test-probe.
+# "path = text", "path -> link target", "path : hex bytes".  Anything
+# that must stay private holds the word SECRET.
+
+/etc/hostname = testbox
+
+# The board, and memory left at its base speed.
+/sys/class/dmi/id/chassis_type = 3
+/sys/class/dmi/id/sys_vendor = ACME
+/sys/class/dmi/id/product_name = Desk One
+/sys/class/dmi/id/board_vendor = ACME
+/sys/class/dmi/id/board_name = Z790 PRO
+/run/udev/data/+dmi:id = E:MEMORY_ARRAY_NUM_DEVICES=2\nE:MEMORY_DEVICE_0_SIZE=17179869184\nE:MEMORY_DEVICE_0_LOCATOR=DIMM_A1\nE:MEMORY_DEVICE_0_TYPE=DDR4\nE:MEMORY_DEVICE_0_FORM_FACTOR=DIMM\nE:MEMORY_DEVICE_0_MANUFACTURER=G Skill\nE:MEMORY_DEVICE_0_PART_NUMBER=F4-3200C16-16GVK\nE:MEMORY_DEVICE_0_SPEED_MTS=2133\nE:MEMORY_DEVICE_0_CONFIGURED_SPEED_MTS=2133\nE:MEMORY_DEVICE_0_SERIAL_NUMBER=SECRET-RAM
+
+# A graphics card in a slot that gives it 4 of its 16 lanes.
+/sys/devices/pci0000:00/0000:00:01.0/vendor = 0x8086
+/sys/devices/pci0000:00/0000:00:01.0/device = 0xa70d
+/sys/devices/pci0000:00/0000:00:01.0/class = 0x060400
+/sys/devices/pci0000:00/0000:00:01.0/max_link_speed = 16.0 GT/s PCIe
+/sys/devices/pci0000:00/0000:00:01.0/max_link_width = 4
+/sys/devices/pci0000:00/0000:00:01.0/0000:01:00.0/vendor = 0x10de
+/sys/devices/pci0000:00/0000:00:01.0/0000:01:00.0/device = 0x2684
+/sys/devices/pci0000:00/0000:00:01.0/0000:01:00.0/class = 0x030000
+/sys/devices/pci0000:00/0000:00:01.0/0000:01:00.0/current_link_speed = 16.0 GT/s PCIe
+/sys/devices/pci0000:00/0000:00:01.0/0000:01:00.0/current_link_width = 4
+/sys/devices/pci0000:00/0000:00:01.0/0000:01:00.0/max_link_speed = 16.0 GT/s PCIe
+/sys/devices/pci0000:00/0000:00:01.0/0000:01:00.0/max_link_width = 16
+/sys/devices/pci0000:00/0000:00:01.0/0000:01:00.0/driver -> ../../../../bus/pci/drivers/nouveau
+/sys/bus/pci/devices/0000:00:01.0 -> ../../../devices/pci0000:00/0000:00:01.0
+/sys/bus/pci/devices/0000:01:00.0 -> ../../../devices/pci0000:00/0000:00:01.0/0000:01:00.0
+
+# An NVMe drive behind the chipset, at full speed.
+/sys/devices/pci0000:00/0000:00:1c.0/vendor = 0x8086
+/sys/devices/pci0000:00/0000:00:1c.0/device = 0x7a38
+/sys/devices/pci0000:00/0000:00:1c.0/class = 0x060400
+/sys/devices/pci0000:00/0000:00:1c.0/max_link_speed = 16.0 GT/s PCIe
+/sys/devices/pci0000:00/0000:00:1c.0/max_link_width = 4
+/sys/devices/pci0000:00/0000:00:1c.0/0000:02:00.0/vendor = 0x144d
+/sys/devices/pci0000:00/0000:00:1c.0/0000:02:00.0/device = 0xa80c
+/sys/devices/pci0000:00/0000:00:1c.0/0000:02:00.0/class = 0x010802
+/sys/devices/pci0000:00/0000:00:1c.0/0000:02:00.0/current_link_speed = 16.0 GT/s PCIe
+/sys/devices/pci0000:00/0000:00:1c.0/0000:02:00.0/current_link_width = 4
+/sys/devices/pci0000:00/0000:00:1c.0/0000:02:00.0/max_link_speed = 16.0 GT/s PCIe
+/sys/devices/pci0000:00/0000:00:1c.0/0000:02:00.0/max_link_width = 4
+/sys/devices/pci0000:00/0000:00:1c.0/0000:02:00.0/nvme/nvme0/model = Test NVMe 1TB
+/sys/devices/pci0000:00/0000:00:1c.0/0000:02:00.0/nvme/nvme0/serial = SECRET-NVME
+/sys/devices/pci0000:00/0000:00:1c.0/0000:02:00.0/nvme/nvme0/nvme0n1/size = 1953525168
+/sys/devices/pci0000:00/0000:00:1c.0/0000:02:00.0/nvme/nvme0/nvme0n1/removable = 0
+/sys/devices/pci0000:00/0000:00:1c.0/0000:02:00.0/nvme/nvme0/nvme0n1/device -> ../../nvme0
+/sys/block/nvme0n1 -> ../devices/pci0000:00/0000:00:1c.0/0000:02:00.0/nvme/nvme0/nvme0n1
+/sys/bus/pci/devices/0000:00:1c.0 -> ../../../devices/pci0000:00/0000:00:1c.0
+/sys/bus/pci/devices/0000:02:00.0 -> ../../../devices/pci0000:00/0000:00:1c.0/0000:02:00.0
+
+# USB: one controller, two sockets.  Socket 1 holds a 10 Gbps drive that
+# came up at USB 2 (its capability descriptor says so); socket 2 is free.
+/sys/devices/pci0000:00/0000:00:14.0/vendor = 0x8086
+/sys/devices/pci0000:00/0000:00:14.0/device = 0x7a60
+/sys/devices/pci0000:00/0000:00:14.0/class = 0x0c0330
+/sys/bus/pci/devices/0000:00:14.0 -> ../../../devices/pci0000:00/0000:00:14.0
+/sys/devices/pci0000:00/0000:00:14.0/usb1/speed = 480
+/sys/devices/pci0000:00/0000:00:14.0/usb1/1-0:1.0/usb1-port1/connect_type = hotplug
+/sys/devices/pci0000:00/0000:00:14.0/usb1/1-0:1.0/usb1-port1/device -> ../../1-1
+/sys/devices/pci0000:00/0000:00:14.0/usb1/1-0:1.0/usb1-port1/peer -> ../../../usb2/2-0:1.0/usb2-port1
+/sys/devices/pci0000:00/0000:00:14.0/usb1/1-0:1.0/usb1-port2/connect_type = hotplug
+/sys/devices/pci0000:00/0000:00:14.0/usb1/1-0:1.0/usb1-port2/peer -> ../../../usb2/2-0:1.0/usb2-port2
+/sys/devices/pci0000:00/0000:00:14.0/usb1/1-0:1.0/usb1-port3/connect_type = not used
+/sys/devices/pci0000:00/0000:00:14.0/usb2/speed = 10000
+/sys/devices/pci0000:00/0000:00:14.0/usb2/2-0:1.0/usb2-port1/connect_type = hotplug
+/sys/devices/pci0000:00/0000:00:14.0/usb2/2-0:1.0/usb2-port1/peer -> ../../../usb1/1-0:1.0/usb1-port1
+/sys/devices/pci0000:00/0000:00:14.0/usb2/2-0:1.0/usb2-port2/connect_type = hotplug
+/sys/devices/pci0000:00/0000:00:14.0/usb2/2-0:1.0/usb2-port2/peer -> ../../../usb1/1-0:1.0/usb1-port2
+/sys/devices/pci0000:00/0000:00:14.0/usb1/1-1/idVendor = 04e8
+/sys/devices/pci0000:00/0000:00:14.0/usb1/1-1/idProduct = 61f5
+/sys/devices/pci0000:00/0000:00:14.0/usb1/1-1/product = Fast <b>Disk</b>
+/sys/devices/pci0000:00/0000:00:14.0/usb1/1-1/manufacturer = Samsung
+/sys/devices/pci0000:00/0000:00:14.0/usb1/1-1/serial = SECRET-USB
+/sys/devices/pci0000:00/0000:00:14.0/usb1/1-1/speed = 480
+/sys/devices/pci0000:00/0000:00:14.0/usb1/1-1/bDeviceClass = 00
+/sys/devices/pci0000:00/0000:00:14.0/usb1/1-1/bos_descriptors : 05 0f 2a 00 03 07 10 02 02 00 00 00 0a 10 03 00 0e 00 01 0a ff 07 14 10 0a 00 01 00 00 00 00 11 00 00 30 40 0a 00 b0 40 0a 00
+/sys/devices/pci0000:00/0000:00:14.0/usb1/1-1/1-1:1.0/bInterfaceClass = 08
+/sys/devices/pci0000:00/0000:00:14.0/usb1/1-1/1-1:1.0/bInterfaceSubClass = 06
+/sys/devices/pci0000:00/0000:00:14.0/usb1/1-1/1-1:1.0/bInterfaceProtocol = 62
+/sys/devices/pci0000:00/0000:00:14.0/usb1/1-1/1-1:1.0/driver -> ../../../../../../bus/usb/drivers/uas
+/sys/bus/usb/devices/usb1 -> ../../../devices/pci0000:00/0000:00:14.0/usb1
+/sys/bus/usb/devices/usb2 -> ../../../devices/pci0000:00/0000:00:14.0/usb2
+/sys/bus/usb/devices/1-0:1.0 -> ../../../devices/pci0000:00/0000:00:14.0/usb1/1-0:1.0
+/sys/bus/usb/devices/2-0:1.0 -> ../../../devices/pci0000:00/0000:00:14.0/usb2/2-0:1.0
+/sys/bus/usb/devices/1-1 -> ../../../devices/pci0000:00/0000:00:14.0/usb1/1-1
+/sys/bus/usb/devices/1-1:1.0 -> ../../../devices/pci0000:00/0000:00:14.0/usb1/1-1/1-1:1.0
+
+/usr/share/hwdata/pci.ids = 10de  NVIDIA Corporation\n\t2684  AD102 [GeForce RTX 4090]\n144d  Samsung Electronics Co Ltd\n8086  Intel Corporation

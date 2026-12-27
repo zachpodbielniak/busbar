@@ -13,4 +13,27 @@
 
 #include <gio/gio.h>
 
+G_BEGIN_DECLS
+
+typedef struct _BusbarSpeed    BusbarSpeed;
+typedef struct _BusbarFact     BusbarFact;
+typedef struct _BusbarNetLink  BusbarNetLink;
+typedef struct _BusbarHealth   BusbarHealth;
+typedef struct _BusbarDevice   BusbarDevice;
+typedef struct _BusbarPort     BusbarPort;
+typedef struct _BusbarSlot     BusbarSlot;
+typedef struct _BusbarBoard    BusbarBoard;
+typedef struct _BusbarPower    BusbarPower;
+typedef struct _BusbarSnapshot BusbarSnapshot;
+typedef struct _BusbarIssue    BusbarIssue;
+typedef struct _BusbarQuery    BusbarQuery;
+typedef struct _BusbarEvent    BusbarEvent;
+typedef struct _BusbarState    BusbarState;
+typedef struct _BusbarCell     BusbarCell;
+typedef struct _BusbarRow      BusbarRow;
+typedef struct _BusbarBlock    BusbarBlock;
+typedef struct _BusbarDocument BusbarDocument;
+
+G_END_DECLS
+
 #endif /* BUSBAR_TYPES_H */

@@ -1,0 +1,38 @@
+#+title: Architecture
+#+description: How a scan becomes a page, and where each decision is made
+#+authors: Zach Podbielniak
+
+* The path of a fact
+
+#+begin_example
+collectors (one worker thread each)
+  -> parts            what one source said, nothing joined yet
+  -> assembler        pure: joins parts into one BusbarSnapshot
+  -> rules            pure: issues, notes, filters
+  -> BusbarState      snapshot + log + issues; never changes
+  -> page builders    pure: BusbarDocument
+  -> renderers        text, Markdown, org, HTML, CSV; or data as JSON, YAML
+  -> clients          draw the same document in their own way
+#+end_example
+
+Everything right of the collectors is a pure function of its input. That is why the tests need no hardware: they build a folder that looks like =/sys= and scan that.
+
+* Collectors
+
+A collector reads one source and writes down what it says: =usb=, =pci=, =storage=, =displays=, =network=, =system=, =power=, =health=, =bluetooth= (=src/probe/=). Each runs on its own thread with a deadline of 5 seconds. One that does not answer costs its own part of the page and adds a note; the rest of the scan completes. See [[file:threading.org][threading]].
+
+Collectors do not know about each other. That a drive in =/sys/block= and a device on USB are the same thing is the assembler's business (=busbar-assemble.c=).
+
+* Rules
+
+=src/rules/busbar-issue.c= holds every judgement: what is slow, broken or worn, how much that matters, and what to try. A rule only speaks about values that were read. What looks slow but is normal, like a graphics card that lowers its link at idle, is a /note/, not an issue.
+
+* Pages
+
+=src/document/busbar-page.c= has the list of pages, which every client walks. A page is a =BusbarDocument=: headings, paragraphs, tiles, facts, tables and lists, whose cells carry a tone (good, warning, bad...) and not a colour. A row can carry the handle of the device it is about, so a client can open it.
+
+To add something for people to see, add it to its page there, and to =busbar-data.c= for scripts. No client needs a change.
+
+* Names are hostile
+
+A USB device picks its own name. Text is cleaned of control characters, escape sequences and direction overrides once, when it enters a document, and each renderer escapes what its own format would read as markup.

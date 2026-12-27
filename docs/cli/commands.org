@@ -18,9 +18,21 @@
 | =network= | wired and Wi-Fi links |
 | =storage= | drives, their links and their health |
 | =issues= | what is wrong and what to try |
-| =log= | what was plugged in and out (recorded from version 0.2.0) |
+| =log= | what was plugged in and out; see [[file:../history/log.org][event log]] |
+| =fleet= | your computers that share a folder; see [[file:../fleet/fleet.org][fleet]] |
 | =report= | every page in one document |
 | =themes= | the colour themes there are |
+
+These do something:
+
+| Command | Does |
+|---------+------|
+| =watch= | prints and records what is plugged in and out until Ctrl-C; =-f json= prints one object per line |
+| =eject DEVICE= | unmounts a removable drive and turns it off; see [[file:../eject/eject.org][safe eject]] |
+| =name DEVICE NAME= | gives a device your own name; =""= takes it back |
+| =place DEVICE PLACE= | says where its port is: =back=, =front=, =side=, =internal=, or =auto= |
+| =search DEVICE= | prints where to read about it; =--open= opens the browser |
+| =config= | prints the settings; =get KEY=, =set KEY VALUE=, =path=; see [[file:../configuration/settings.org][settings]] |
 
 * Options
 
@@ -30,6 +42,9 @@
 - =-a, --all= :: list hubs and controllers too
 - =--ids= :: show serial numbers and addresses, which are otherwise left out everywhere
 - =-b, --backend= :: =cli= (default); =tui= and =gtk= come with later versions
+- =-y, --yes= :: eject without asking
+- =-q, --quiet= :: print nothing but errors
+- =--open= :: with =search=, open the browser
 - =-h, --help=, =--version=, =--license=
 
 Colour is used only on a terminal, and not when =NO_COLOR= is set.

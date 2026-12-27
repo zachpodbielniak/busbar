@@ -206,7 +206,7 @@ test_empty(void)
 {
 	g_autofree gchar *root = g_dir_make_tmp("busbar-empty.XXXXXX", NULL);
 	g_autoptr(BusbarSnapshot) empty = fixture_scan(root);
-	g_autoptr(BusbarState) nothing = busbar_state_new(empty, NULL);
+	g_autoptr(BusbarState) nothing = busbar_state_new(empty, NULL, NULL);
 	guint page;
 
 	for (page = 0; page < BUSBAR_N_PAGES; page++)
@@ -287,7 +287,7 @@ main(
 	g_test_init(&argc, &argv, NULL);
 	root = fixture_build("desktop.tree");
 	machine = fixture_scan(root);
-	state = busbar_state_new(machine, NULL);
+	state = busbar_state_new(machine, NULL, NULL);
 	g_test_add_func("/probe/usb", test_usb);
 	g_test_add_func("/probe/ports", test_ports);
 	g_test_add_func("/probe/pci", test_pci);

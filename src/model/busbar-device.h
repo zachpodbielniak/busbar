@@ -535,6 +535,22 @@ busbar_net_link_to_string(
 	const BusbarNetLink *self
 );
 
+gchar *
+busbar_device_get_identity(
+	const BusbarDevice *self
+);
+
+gchar *
+busbar_port_get_identity(
+	const BusbarPort *self
+);
+
+gboolean
+busbar_placement_from_name(
+	const gchar     *name,
+	BusbarPlacement *placement
+);
+
 G_DEFINE_AUTOPTR_CLEANUP_FUNC(BusbarNetLink, busbar_net_link_free)
 G_DEFINE_AUTOPTR_CLEANUP_FUNC(BusbarHealth, busbar_health_free)
 G_DEFINE_AUTOPTR_CLEANUP_FUNC(BusbarDevice, busbar_device_unref)

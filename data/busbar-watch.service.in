@@ -1,0 +1,19 @@
+# Records what is plugged in and out, for `busbar log` and the other clients.
+# systemctl --user enable --now busbar-watch.service
+
+[Unit]
+Description=busbar hardware event log
+
+[Service]
+ExecStart=@BINDIR@/busbar watch --quiet
+Restart=on-failure
+RestartSec=10
+Nice=10
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK AF_INET
+SystemCallArchitectures=native
+MemoryDenyWriteExecute=yes
+LockPersonality=yes
+
+[Install]
+WantedBy=default.target

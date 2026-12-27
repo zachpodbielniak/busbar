@@ -285,18 +285,83 @@ busbar_net_link_to_string(
 
 /* ── devices ─────────────────────────────────────────────────────────── */
 
-/* "d-" and the 32-bit FNV-1a hash of the id, which may itself hold an
- * address and so is never shown. */
+/* A prefix and the 32-bit FNV-1a hash of @text, which may hold an address
+ * or a serial number and so is never shown or saved itself. */
 static gchar *
-make_handle(
-	const gchar *id
+hash_name(
+	const gchar *prefix,
+	const gchar *text
 ){
 	guint32 hash = 0x811c9dc5U;
 	const guchar *p;
 
-	for (p = (const guchar *)id; *p != 0; p++)
+	for (p = (const guchar *)text; *p != 0; p++)
 		hash = (hash ^ *p) * 0x01000193U;
-	return g_strdup_printf("d-%08x", hash);
+	return g_strdup_printf("%s-%08x", prefix, hash);
+}
+
+/**
+ * busbar_device_get_identity:
+ * @self: a device
+ *
+ * What stays the same when the device moves to another port: made from its
+ * serial number when it has one, else its handle.  A name the user gives a
+ * device is kept under this.
+ *
+ * Returns: (transfer full): the identity
+ */
+gchar *
+busbar_device_get_identity(
+	const BusbarDevice *self
+){
+	const gchar *serial = busbar_device_get_fact(self, "Serial number");
+	g_autofree gchar *text = NULL;
+
+	if (serial == NULL || self->bus == BUSBAR_BUS_BLUETOOTH)
+		return g_strdup(self->handle);
+	text = g_strdup_printf("%04x:%04x:%s:%s", self->vendor_id, self->product_id, self->model, serial);
+	return hash_name("i", text);
+}
+
+/**
+ * busbar_port_get_identity:
+ * @self: a port
+ *
+ * Returns: (transfer full): what a place the user gives a port is kept under
+ */
+gchar *
+busbar_port_get_identity(
+	const BusbarPort *self
+){
+	return hash_name("p", self->id);
+}
+
+/**
+ * busbar_placement_from_name:
+ * @name: "back", "front", "side", "internal" or "auto"
+ * @placement: (out): the place; %BUSBAR_PLACEMENT_UNKNOWN for "auto"
+ *
+ * Returns: whether there is such a place
+ */
+gboolean
+busbar_placement_from_name(
+	const gchar     *name,
+	BusbarPlacement *placement
+){
+	guint i;
+
+	if (g_ascii_strcasecmp(name, "auto") == 0)
+	{
+		*placement = BUSBAR_PLACEMENT_UNKNOWN;
+		return TRUE;
+	}
+	for (i = BUSBAR_PLACEMENT_BACK; i <= BUSBAR_PLACEMENT_INTERNAL; i++)
+		if (g_ascii_strcasecmp(name, busbar_placement_get_label((BusbarPlacement)i)) == 0)
+		{
+			*placement = (BusbarPlacement)i;
+			return TRUE;
+		}
+	return FALSE;
 }
 
 /**
@@ -322,7 +387,7 @@ busbar_device_new(
 	self = g_new0(BusbarDevice, 1);
 	self->ref_count = 1;
 	self->id = g_strdup(id);
-	self->handle = make_handle(id);
+	self->handle = hash_name("d", id);
 	self->name = g_strdup(name);
 	self->model = g_strdup(name);
 	self->kind = kind;

@@ -23,7 +23,7 @@ on_scanned(
 		g_printerr("%s\n", error->message);
 	else
 	{
-		state = busbar_state_new(snapshot, NULL);
+		state = busbar_state_new(snapshot, NULL, NULL);
 		for (i = 0; i < state->issues->len; i++)
 			g_print("%s\n", ((const BusbarIssue *)g_ptr_array_index(state->issues, i))->title);
 	}

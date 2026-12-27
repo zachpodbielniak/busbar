@@ -33,13 +33,15 @@ typedef void (*BuildFunc)(Build *b);
  * busbar_state_new:
  * @snapshot: what a scan saw
  * @events: (nullable) (element-type BusbarEvent): the log, oldest first
+ * @fleet: (nullable) (element-type BusbarMachine): the other computers
  *
- * Returns: (transfer full): both, with the issues found in them
+ * Returns: (transfer full): all of it, with the issues found in them
  */
 BusbarState *
 busbar_state_new(
 	BusbarSnapshot *snapshot,
-	GPtrArray      *events
+	GPtrArray      *events,
+	GPtrArray      *fleet
 ){
 	BusbarState *self;
 
@@ -48,6 +50,8 @@ busbar_state_new(
 	self->snapshot = busbar_snapshot_ref(snapshot);
 	self->events = events != NULL ? g_ptr_array_ref(events)
 	                              : g_ptr_array_new_with_free_func((GDestroyNotify)busbar_event_free);
+	self->fleet = fleet != NULL ? g_ptr_array_ref(fleet)
+	                            : g_ptr_array_new_with_free_func((GDestroyNotify)busbar_machine_free);
 	self->issues = busbar_find_issues(snapshot, self->events, snapshot->taken_at - DAY_SECONDS);
 	return self;
 }
@@ -78,6 +82,7 @@ busbar_state_unref(
 		return;
 	busbar_snapshot_unref(self->snapshot);
 	g_ptr_array_unref(self->events);
+	g_ptr_array_unref(self->fleet);
 	g_ptr_array_unref(self->issues);
 	g_free(self);
 }
@@ -840,6 +845,78 @@ build_log(
 		nothing(b, "Nothing is logged yet. busbar records what is plugged in and out while a client or \"busbar watch\" runs.");
 }
 
+/* ── fleet ───────────────────────────────────────────────────────────── */
+
+static gint
+compare_machines(
+	gconstpointer a,
+	gconstpointer b
+){
+	const BusbarMachine *x = *(const BusbarMachine * const *)a;
+	const BusbarMachine *y = *(const BusbarMachine * const *)b;
+
+	if (x->bad != y->bad)
+		return x->bad > y->bad ? -1 : 1;
+	if (x->warnings != y->warnings)
+		return x->warnings > y->warnings ? -1 : 1;
+	return g_utf8_collate(x->name, y->name);
+}
+
+static gchar *
+describe_age(
+	gint64 seconds
+){
+	if (seconds < 120)
+		return g_strdup("Just now");
+	if (seconds < 2 * 3600)
+		return g_strdup_printf("%" G_GINT64_FORMAT " minutes ago", seconds / 60);
+	if (seconds < 2 * DAY_SECONDS)
+		return g_strdup_printf("%" G_GINT64_FORMAT " hours ago", seconds / 3600);
+	return g_strdup_printf("%" G_GINT64_FORMAT " days ago", seconds / DAY_SECONDS);
+}
+
+static void
+build_fleet(
+	Build *b
+){
+	g_autoptr(GPtrArray) sorted = g_ptr_array_new();
+	BusbarBlock *table = NULL;
+	guint i;
+
+	for (i = 0; i < b->state->fleet->len; i++)
+		g_ptr_array_add(sorted, g_ptr_array_index(b->state->fleet, i));
+	g_ptr_array_sort(sorted, compare_machines);
+	for (i = 0; i < sorted->len; i++)
+	{
+		const BusbarMachine *machine = (const BusbarMachine *)g_ptr_array_index(sorted, i);
+		gint64 age = MAX(b->snapshot->taken_at - machine->taken_at, 0);
+		g_autofree gchar *links = g_strdup_printf("%u of %u", machine->full, machine->links);
+		g_autofree gchar *found = NULL;
+		g_autofree gchar *seen = machine->taken_at > 0 ? describe_age(age) : g_strdup("-");
+		g_autofree gchar *devices = g_strdup_printf("%u", machine->devices);
+		g_autofree gchar *hay = g_strjoin(" ", machine->name, machine->worst != NULL ? machine->worst : "", NULL);
+		BusbarRow *row;
+
+		if (!busbar_query_matches_text(b->query, hay))
+			continue;
+		found = machine->bad > 0 && machine->warnings == 0 ? g_strdup_printf("%u bad", machine->bad)
+		      : machine->bad > 0 ? g_strdup_printf("%u bad, %u warning%s", machine->bad, machine->warnings, machine->warnings == 1 ? "" : "s")
+		      : machine->warnings > 0 ? g_strdup_printf("%u warning%s", machine->warnings, machine->warnings == 1 ? "" : "s")
+		      : g_strdup("Fine");
+		if (table == NULL)
+			table = busbar_document_add_table(b->doc, "Computer|State|Devices|At full speed|Seen|Worst");
+		row = busbar_block_add_row(table, NULL);
+		busbar_row_add_cell(row, machine->name, BUSBAR_TONE_NORMAL);
+		busbar_row_add_cell(row, found, machine->bad > 0 ? BUSBAR_TONE_BAD : machine->warnings > 0 ? BUSBAR_TONE_WARNING : BUSBAR_TONE_GOOD);
+		busbar_row_add_cell(row, devices, BUSBAR_TONE_NORMAL);
+		busbar_row_add_cell(row, links, machine->full < machine->links ? BUSBAR_TONE_WARNING : BUSBAR_TONE_GOOD);
+		busbar_row_add_cell(row, seen, age > DAY_SECONDS ? BUSBAR_TONE_WARNING : BUSBAR_TONE_DIM);
+		busbar_row_add_cell(row, machine->worst != NULL ? machine->worst : "-", BUSBAR_TONE_DIM);
+	}
+	if (table == NULL)
+		nothing(b, "No other computer is known. Set fleet.folder to a folder that your computers share.");
+}
+
 /* ── the registry ────────────────────────────────────────────────────── */
 
 static const struct
@@ -861,7 +938,8 @@ static const struct
 	{ "network", "Network", "Wired and Wi-Fi links", "network-wired-symbolic", build_network },
 	{ "storage", "Storage", "Drives, their links and their health", "drive-harddisk-symbolic", build_storage },
 	{ "issues", "Issues", "What is wrong, and what to try", "dialog-warning-symbolic", build_issues },
-	{ "log", "Log", "What was plugged in and out", "document-open-recent-symbolic", build_log }
+	{ "log", "Log", "What was plugged in and out", "document-open-recent-symbolic", build_log },
+	{ "fleet", "Fleet", "Your computers that share a folder, worst first", "network-workgroup-symbolic", build_fleet }
 };
 
 /**
@@ -1015,7 +1093,7 @@ busbar_report_build(
 
 		/* one device has no page of its own here, and the summary already
 		 * has every issue */
-		if (i == BUSBAR_PAGE_DEVICE || i == BUSBAR_PAGE_ISSUES)
+		if (i == BUSBAR_PAGE_DEVICE || i == BUSBAR_PAGE_ISSUES || (i == BUSBAR_PAGE_FLEET && state->fleet->len == 0))
 			continue;
 		page = busbar_page_build((BusbarPage)i, state, options, NULL);
 		busbar_document_add_heading(report, 1, page->title);

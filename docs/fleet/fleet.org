@@ -1,0 +1,17 @@
+#+title: Fleet
+#+description: Several computers in one list, through a folder they share
+#+authors: Zach Podbielniak
+
+There is no server. Each computer writes a small summary into a folder that all of them can see (NFS, Syncthing, a mounted share), and =busbar fleet= lists them, worst first.
+
+#+begin_src bash
+busbar config set fleet.folder ~/Sync/busbar
+busbar fleet
+#+end_src
+
+- =busbar fleet= writes this computer's summary and reads the others'. A running =busbar watch= does so after every scan.
+- The file is named after =fleet.name=, or the host name. It holds the counts and the issues with the names of the devices concerned: what =busbar summary -f json= prints. Serial numbers are not in it.
+- =fleet.publish= off reads the others without writing.
+- A computer not seen for a day is marked.
+- A share that hangs delays nothing else: it is read on a worker of its own and given up on after five seconds.
+- What others wrote is treated as untrusted: sizes are limited, control characters are removed, and a file that makes no sense is skipped.

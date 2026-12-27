@@ -12,6 +12,22 @@ Include =<busbar.h>= and link with =pkg-config --cflags --libs busbar-1.0=. A co
 - It prints nothing. Messages go through GLib's log with the domain =busbar=; failures come as a =GError= in =BUSBAR_ERROR=.
 - It includes no toolkit and needs no display.
 
+* The short way
+
+=BusbarApp= holds the settings, names, log, theme and newest state, and keeps them current. busbar's own clients use nothing else.
+
+#+begin_src c
+app = busbar_app_new(NULL);
+g_signal_connect(app, "changed", G_CALLBACK(on_changed), view);
+busbar_app_load_async(app, NULL, on_loaded, view);
+/* in on_loaded(): */
+busbar_app_start_watching(app);
+/* in on_changed(): */
+document = busbar_page_build(page, busbar_app_get_state(app), &options, &error);
+#+end_src
+
+It belongs to the main context it was made on. =busbar_app_get_state()= is replaced and never edited, so take a reference to keep one. A host that wants none of busbar's files on disk uses the pieces below instead.
+
 * What to call
 
 | To | Call |

@@ -37,13 +37,15 @@ Run `make clean` and `make` as separate steps, never `make -j clean all`. Zero w
 ## Layout
 
 - `src/busbar.h` - the umbrella header, the only one consumers include
-- `src/core/` - types, errors, version
+- `src/core/` - types, errors, version; `busbar-app.c`, which owns all state and is what clients talk to
+- `src/config/`, `src/fleet/`, `src/action/` - settings; shared-folder summaries; the action list and safe eject
 - `src/util/busbar-io.c` - worker threads, deadlines, guarded file access
 - `src/model/` - speeds, devices, ports, the snapshot (public structs, immutable once scanned)
 - `src/probe/` - collectors (worker threads), parsers (pure), `busbar-assemble.c` (joins them)
 - `src/rules/` - `busbar-issue.c` (every judgement and its advice), `busbar-query.c` (filters)
 - `src/document/` - `busbar-page.c` (what each page shows), `busbar-data.c` (JSON/YAML), `busbar-render.c`
-- `src/theme/`, `src/history/` - palettes; events
+- `src/theme/`, `src/history/` - palettes; events, their diff and the log file
+- `data/` - the systemd user unit
 - `clients/cli/` - the command line client
 - `tests/fixtures/*.tree` - invented computers as text; anything private in them holds the word SECRET
 - `clients/main.c` - options and the choice of frontend

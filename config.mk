@@ -10,7 +10,7 @@
 # ── Project ────────────────────────────────────────────────────────────
 PROJECT_NAME  := busbar
 VERSION_MAJOR := 0
-VERSION_MINOR := 1
+VERSION_MINOR := 2
 VERSION_MICRO := 0
 VERSION       := $(VERSION_MAJOR).$(VERSION_MINOR).$(VERSION_MICRO)
 API_VERSION   := 1.0
@@ -126,6 +126,8 @@ LIB_SONAME   := $(LIB_BASENAME).so.0
 LIB_SHARED   := $(OUTDIR)/$(LIB_BASENAME).so.$(VERSION)
 LIB_DEVLINK  := $(LIB_BASENAME).so
 PC_FILE      := $(OUTDIR)/busbar-$(API_VERSION).pc
+WATCH_UNIT   := $(OUTDIR)/busbar-watch.service
+USERUNITDIR  ?= $(PREFIX)/lib/systemd/user
 BIN_TARGET   := $(OUTDIR)/busbar
 VERSION_H    := $(OUTDIR)/busbar-version.h
 

@@ -1,0 +1,11 @@
+#+title: Safe eject
+#+description: The one thing busbar changes, and what it refuses
+#+authors: Zach Podbielniak
+
+=busbar eject DEVICE= unmounts a removable drive and turns it off, through UDisks2. It asks first; =--yes= answers. It is the only command that does something to a device.
+
+- Every mounted file system on the drive is unmounted, encrypted ones are locked, then the drive is powered off, or ejected if it cannot be.
+- The first step that fails ends it, and the system's own reason is shown. A file still open is the usual one. Nothing is ever forced.
+- Refused: a drive that is not removable, and one that holds the running system (=/=, =/usr=, =/var=, =/boot=, =/home= and the like).
+- Your system may ask for a password through polkit, as it would in a file manager.
+- UDisks2 has to be running. Without it nothing happens and busbar says so.

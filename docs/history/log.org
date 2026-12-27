@@ -1,0 +1,32 @@
+#+title: Event log
+#+description: What is recorded, by whom, and how a dropout is told from an unplugging
+#+authors: Zach Podbielniak
+
+=busbar log= lists what was plugged in and out. That can only be recorded while something watches: =busbar watch=, or an open terminal or GTK client.
+
+* All the time
+
+#+begin_src bash
+systemctl --user enable --now busbar-watch.service
+#+end_src
+
+The unit is installed but never enabled by busbar. It runs =busbar watch --quiet=: it sleeps until the kernel or BlueZ announces a change, and scans every =general.refresh_seconds= besides.
+
+* One recorder
+
+Any number of clients can be open. The first to take =recorder.lock= records, and the others read what it wrote. When it ends, the next takes over at its next scan. The kernel drops the lock with the process, so a crash leaves nothing behind.
+
+* Dropouts
+
+A device that goes away and is back within =history.dropout_seconds= (60) counts as a dropout: a loose connector, a bad cable or too little power. It becomes an issue with advice. These do not count:
+
+- a drive you ejected, with =busbar eject= or another client: a marker is written before it goes
+- anything that comes back within 30 seconds of the computer waking up
+
+* The file
+
+=events.jsonl= has one JSON object per line, is readable by you alone, and holds names and hashed ids but no serial numbers. The recorder drops what is older than =history.days= or beyond =history.max_events=. A line it cannot read is skipped. With =history.enabled= off nothing is written, and an open client shows only its own session.
+
+* Notifications
+
+The recorder sends desktop notifications for dropouts (=notify.dropouts=), for something plugged in that runs below its best (=notify.slow_links=) and, when asked, for every connection (=notify.connections=); three at most for one change.

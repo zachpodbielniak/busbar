@@ -9,6 +9,7 @@
  */
 
 #include "busbar.h"
+#include "document/busbar-text-private.h"
 
 #include <string.h>
 
@@ -16,8 +17,8 @@ G_DEFINE_BOXED_TYPE(BusbarDocument, busbar_document, busbar_document_ref, busbar
 
 /* @text without control, format and private characters; every kind of
  * space and line break becomes one plain space. */
-static gchar *
-clean(
+gchar *
+busbar_clean_text(
 	const gchar *text
 ){
 	g_autofree gchar *valid = g_utf8_make_valid(text != NULL ? text : "", -1);
@@ -95,7 +96,7 @@ busbar_document_new(
 
 	self = g_new0(BusbarDocument, 1);
 	self->ref_count = 1;
-	self->title = clean(title);
+	self->title = busbar_clean_text(title);
 	self->blocks = g_ptr_array_new_with_free_func(block_free);
 	return self;
 }
@@ -168,7 +169,7 @@ busbar_document_add_heading(
 	BusbarBlock *block = busbar_document_add_block(self, BUSBAR_BLOCK_HEADING);
 
 	block->level = level;
-	block->text = clean(text);
+	block->text = busbar_clean_text(text);
 	return block;
 }
 
@@ -189,7 +190,7 @@ busbar_document_add_text(
 	BusbarBlock *block = busbar_document_add_block(self, BUSBAR_BLOCK_TEXT);
 
 	block->tone = tone;
-	block->text = clean(text);
+	block->text = busbar_clean_text(text);
 	return block;
 }
 
@@ -252,7 +253,7 @@ busbar_row_add_cell(
 	BusbarCell *cell;
 
 	cell = g_new0(BusbarCell, 1);
-	cell->text = clean(text);
+	cell->text = busbar_clean_text(text);
 	cell->tone = tone;
 	cell->meter = -1.0;
 	g_ptr_array_add(self->cells, cell);

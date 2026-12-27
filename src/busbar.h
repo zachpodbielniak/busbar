@@ -19,9 +19,13 @@
 #include "rules/busbar-issue.h"
 #include "rules/busbar-query.h"
 #include "theme/busbar-theme.h"
+#include "config/busbar-config.h"
+#include "fleet/busbar-fleet.h"
+#include "action/busbar-action.h"
 #include "document/busbar-document.h"
 #include "document/busbar-page.h"
 #include "util/busbar-output.h"
+#include "core/busbar-app.h"
 #include "busbar-version.h"
 
 #undef BUSBAR_INSIDE

@@ -58,13 +58,40 @@ Run `make clean` and `make` as separate steps, never `make -j clean all`. Zero w
 - Work happens in a git worktree under `trees/<name>` on its own branch (`git worktree add trees/<name> -b <branch> master`), never in the main checkout. Run `git submodule update --init` in a new worktree.
 - Conventional Commits (`feat(probe): ...`, `fix`, `docs`, `test`, `refactor`). Docs change in the same commit as the code.
 - Never change the host system to get a package: name the Fedora package and add it to `docs/building.org`.
-- Do not push unless asked, except that a version bump is pushed with its tag once a remote exists.
+- Do not push unless asked, except that a version bump is pushed with its tag at once (see Versioning). The remote is `origin`, `git@git-ssh.podbielniak.com:zachpodbielniak/busbar.git`.
 
 ## Versioning
 
-The version is in `config.mk`; every release on master has an annotated tag `v<MAJOR>.<MINOR>.<MICRO>` on the commit that sets it.
+The version lives in `config.mk` (`VERSION_MAJOR`, `VERSION_MINOR`, `VERSION_MICRO`) and every release on master carries an annotated tag `v<MAJOR>.<MINOR>.<MICRO>` (e.g. `v0.5.0`) on the commit that sets it.
 
-- **Micro**: any landing that changes what is built (fixes, small features). Landings with only docs, tests or tooling do not bump.
-- **Minor**: a major feature, a milestone in `docs/roadmap.org`, or a break in compatibility.
-- **Major**: never without asking the user.
-- One bump per landing, the highest it contains. Merge with `git merge --no-ff --no-commit`, bump `config.mk` in the merge commit, run `make clean`, `make` and `make check`, then commit and tag. Never move or delete a pushed tag.
+- **Micro** (+1): every change landing on master that changes what is built: bug fixes, small features, new options, polish (`fix`, `perf`, small `feat`, `refactor`). Changes that touch only docs, tests or tooling (`docs`, `test`, `ci`, `chore`) do not bump; they ride with the next release.
+- **Minor** (+1, micro back to 0): a major feature (a new subsystem, a new page in every client, a milestone in `docs/roadmap.org`), or anything that breaks compatibility: a config key, the event log or fleet file format, the C API or ABI of `libbusbar`, the GIR API, or CLI commands and output.
+- **Major**: never bumped without asking the user first.
+
+One bump per landing, the highest kind it contains: a run of commits that lands together bumps once.
+
+- **Every landing is released at once.** Each landing on master that changes the build bumps, is tagged and is pushed immediately with its tag; nothing that changes the build waits on master untagged. Tag only after these pass, in order, with no warnings:
+
+  ```bash
+  make clean
+  make
+  make check
+  make GTK=0 TUI=0 MCP=0 check
+  make DEBUG=1 ASAN=1 UBSAN=1 check
+  make gir
+  ```
+
+- **Merging a branch** (the usual case here): bump in the merge commit itself, so the tag marks the merge and the branch never carries a version:
+
+  ```bash
+  git merge --no-ff --no-commit <branch>
+  $EDITOR config.mk                        # bump VERSION_MINOR or VERSION_MICRO
+  # run the checks above
+  git commit                               # the message names the new version
+  git tag -a v0.6.0 -m 'busbar 0.6.0: what it adds'
+  git push origin master v0.6.0
+  ```
+
+- Tag only a commit whose `config.mk` matches the tag, after its build and tests pass. Never move or delete a pushed tag; a broken release is fixed by the next micro.
+- **Dependencies are pinned to tags.** `deps/yaml-glib` and `deps/mcp-glib` are bumped deliberately to a tagged release (`build(deps): mcp-glib vX.Y.Z -- why`), and the suite runs against the new pin before the bump lands. A change needed in one of them lands there first, tagged, and is then pinned.
+- A version bump is always pushed with its tag. Anything else waits for the user to ask.

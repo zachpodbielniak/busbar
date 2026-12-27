@@ -1,0 +1,27 @@
+busbar
+Copyright (C) 2026 Zach Podbielniak
+
+This program is free software: you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by the
+Free Software Foundation, either version 3 of the License, or (at your
+option) any later version. See LICENSE.
+
+Derived work
+------------
+
+busbar solves the problem Plugged solves, and its device model, the rules
+that judge a link, much of the wording of its advice and parts of its Linux
+device reading are derived from Plugged, translated from Rust to C and
+changed for Linux:
+
+    Plugged (https://github.com/TriptoAfsin/plugged)
+    Copyright (C) 2026 Plugged contributors
+    GNU Affero General Public License, version 3 or later
+
+Files with derived parts say so at their top.
+
+Libraries
+---------
+
+yaml-glib (deps/yaml-glib), Copyright (C) 2025 Zach Podbielniak,
+AGPL-3.0-or-later, is linked in.

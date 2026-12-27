@@ -1,0 +1,31 @@
+#+title: Threading
+#+description: Nothing that can block runs on the main thread, and what enforces it
+#+authors: Zach Podbielniak
+
+* The rule
+
+Nothing that can block runs on the main thread: no file or sysfs access, no directory listing, no D-Bus call that waits, no child process, no sleep. Reading sysfs is usually instant, but an attribute can ask the device itself, and a device that is failing can hold that read for seconds or for ever. Those are the machines busbar is for.
+
+For a program that embeds libbusbar this means:
+
+- A function that needs such work has only an =_async= / =_finish= pair. There is no synchronous form to call by mistake.
+- The callback runs on the main context that was the thread's default when the call was made. A host with a private =GMainContext= is answered there.
+- A =GCancellable= ends the waiting at once, even when the work itself cannot be interrupted.
+
+* How it works
+
+=busbar_io_run_async()= (=src/util/busbar-io.c=) gives each piece of work a thread of its own and an optional deadline.
+
+- *Own threads, not GTask's pool.* A thread stuck in the kernel cannot be woken or killed. In a shared pool a few of those would stop every other operation.
+- *Deadlines answer the caller, not the thread.* At the deadline the caller gets =BUSBAR_ERROR_TIMED_OUT=. If the thread returns later, its result is freed and no callback runs a second time.
+- *No shared state.* The work owns its data and returns a result; it never touches an object the main thread uses.
+
+* What enforces it
+
+1. Helpers that block call =busbar_io_assert_worker()=, which aborts the program when the calling thread is not a worker. Test: =/io/guard=.
+2. =make blocking-check= fails when a call that can block appears outside =src/util/busbar-io.c= and =src/probe/=, or anywhere in =clients/=.
+3. =/io/stuck= holds a worker for good and checks that the main loop keeps its rhythm and the caller is answered on time.
+
+* What it does not cover
+
+Curses writes to the terminal, and GTK draws and loads its own resources, on the thread that runs the interface; both toolkits require it.

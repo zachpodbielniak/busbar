@@ -1,0 +1,59 @@
+# AGENTS.md - busbar
+
+Guide for agents and contributors. busbar shows what is plugged into a Linux computer, how each device is connected, and whether the link runs as fast as it can. It is library first: all logic is in `libbusbar-1.0`; the `busbar` binary only presents it, as a command line (default), a terminal interface (`-b tui`) or a GTK window (`-b gtk`). gnu89 C, GLib/GObject, AGPL-3.0-or-later. Longer documentation is org-mode, from `docs/index.org`.
+
+## Hard rules
+
+1. **Nothing that can block runs on the main thread.** No file, sysfs or directory access, no D-Bus call that waits, no child process, no sleep. Work goes through `busbar_io_run_async()` (`src/util/busbar-io-private.h`); every blocking helper calls `busbar_io_assert_worker()`, which aborts elsewhere. Public functions that need such work are `_async`/`_finish` only: never add a synchronous variant, not even "for the CLI". `make blocking-check` must pass; do not widen its exceptions. See `docs/architecture/threading.org`.
+2. **busbar only reads.** It never writes to sysfs, resets a port, changes a driver or a setting, or raises its privileges. The one action is safe eject, through UDisks2, after the user agreed.
+3. **Never guess.** A value the system does not give is absent, with a note that says why. An estimate is labelled as one.
+4. **Private by default.** Serial numbers, OS device ids and hardware addresses stay out of every output unless the user passes `--ids`. busbar makes no network request.
+5. **Names from devices are untrusted.** A USB product string can hold anything. Escape it for the output it goes to (HTML, Markdown, org, terminal, Pango markup).
+6. **Parity.** What one client shows, every client shows. Pages and actions are registered in the library, and a client without a handler for one fails the tests. Add content to the library's page, not to a client.
+7. **Layering.** `clients/` includes only `<busbar.h>` and its toolkit; `src/` never includes a toolkit. `make layering-check` must pass, and so must a build with `GTK=0 TUI=0`.
+
+## Build and test
+
+```bash
+make                            # library and binary (build/release)
+make check                      # layering, blocking calls, tests
+make DEBUG=1 ASAN=1 UBSAN=1 tests
+make GTK=0 TUI=0 tests          # headless build
+make print-deps                 # Fedora packages
+make help                       # every target
+```
+
+Run `make clean` and `make` as separate steps, never `make -j clean all`. Zero warnings, and never by lowering the warning flags. Tests are hermetic: a private HOME, no session bus, no display, fixture device trees. A test never needs real hardware.
+
+## Code style
+
+- `-std=gnu89`, `gcc`, `/* */` comments only, TAB indentation (4 wide), declarations at the start of a block.
+- Types `BusbarPascalCase`, functions `busbar_snake_case()`, macros `BUSBAR_UPPER_CASE`. Explicit casts.
+- One parameter per line in declarations and definitions; the return type on its own line.
+- `g_autoptr()`, `g_autofree`, `g_steal_pointer()`. An auto variable is initialised where it is declared.
+- Public API has GTK-Doc comments with GObject Introspection annotations. A comment says why, who owns what, and what happens on failure.
+- Every file starts with its name and purpose, the copyright line and the SPDX line. A file whose rules or wording come from Plugged also says so (see `NOTICE`).
+
+## Layout
+
+- `src/busbar.h` - the umbrella header, the only one consumers include
+- `src/core/` - types, errors, version
+- `src/util/busbar-io.c` - worker threads, deadlines, guarded file access
+- `clients/main.c` - options and the choice of frontend
+- `config.mk`, `rules.mk`, `Makefile` - configuration, rules, source lists and targets
+
+## Workflow
+
+- Work happens in a git worktree under `trees/<name>` on its own branch (`git worktree add trees/<name> -b <branch> master`), never in the main checkout. Run `git submodule update --init` in a new worktree.
+- Conventional Commits (`feat(probe): ...`, `fix`, `docs`, `test`, `refactor`). Docs change in the same commit as the code.
+- Never change the host system to get a package: name the Fedora package and add it to `docs/building.org`.
+- Do not push unless asked, except that a version bump is pushed with its tag once a remote exists.
+
+## Versioning
+
+The version is in `config.mk`; every release on master has an annotated tag `v<MAJOR>.<MINOR>.<MICRO>` on the commit that sets it.
+
+- **Micro**: any landing that changes what is built (fixes, small features). Landings with only docs, tests or tooling do not bump.
+- **Minor**: a major feature, a milestone in `docs/roadmap.org`, or a break in compatibility.
+- **Major**: never without asking the user.
+- One bump per landing, the highest it contains. Merge with `git merge --no-ff --no-commit`, bump `config.mk` in the merge commit, run `make clean`, `make` and `make check`, then commit and tag. Never move or delete a pushed tag.

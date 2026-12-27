@@ -1,0 +1,18 @@
+#+title: Roadmap
+#+description: What each version adds
+#+authors: Zach Podbielniak
+
+| Version | Milestone | State |
+|---------+-----------+-------|
+| 0.0.1 | Scaffold: build, threading foundation, tests | done |
+| 0.1.0 | Core and command line: device reading, issues with advice, filters, pages, reports in text, Markdown, org, HTML, JSON, YAML and CSV | next |
+| 0.2.0 | State: configuration, themes, live changes, event log, =busbar watch=, safe eject, fleet | |
+| 0.3.0 | Terminal interface | |
+| 0.4.0 | GTK interface | |
+| 0.5.0 | MCP server, GObject Introspection, parity checks over every client | |
+
+* Later
+
+- The best free port for a device that is held back by the one it is in
+- Live throughput per drive
+- Translations

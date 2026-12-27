@@ -1,0 +1,23 @@
+#+title: Building busbar
+#+description: Packages, build switches and targets
+#+authors: Zach Podbielniak
+
+* Fedora packages
+
+=make print-deps= prints this list. On an image-based system, add the packages to the image; busbar's build never installs anything.
+
+| Needed for | Packages |
+|------------+----------|
+| The library and command line | =gcc make pkgconf-pkg-config glib2-devel json-glib-devel libyaml-devel= |
+| The GTK window (=GTK=1=) | =gtk4-devel libadwaita-devel= |
+| The terminal interface (=TUI=1=) | =ncurses-devel= |
+| Display refresh rates (=DRM=1=) | =libdrm-devel= |
+| At run time, each optional | =hwdata= (names), =iw= (Wi-Fi rates), =udisks2= (drive health, eject), =bluez= (Bluetooth) |
+
+* Switches
+
+=GTK=, =TUI= and =DRM= are detected, and =0= or =1= sets one by hand. =DEBUG=1=, =ASAN=1= and =UBSAN=1= build into =build/debug= (with =DEBUG=1=) for development. =PREFIX=, =LIBDIR= and =DESTDIR= work as usual.
+
+* Targets
+
+=make help= lists them. =make check= runs the layering check, the blocking-call check and the tests.

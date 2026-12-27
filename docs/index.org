@@ -1,0 +1,7 @@
+#+title: busbar documentation
+#+description: Entry point
+#+authors: Zach Podbielniak
+
+- [[file:building.org][Building]]: packages, build switches, targets
+- [[file:architecture/threading.org][Threading]]: why nothing that blocks runs on the main thread, and how that is enforced
+- [[file:roadmap.org][Roadmap]]: what each version adds

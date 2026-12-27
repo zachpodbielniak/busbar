@@ -1,0 +1,32 @@
+#+title: busbar
+#+description: See what is plugged in, how it is connected, and whether it runs at full speed
+#+authors: Zach Podbielniak
+
+Your 10 Gbps drive is running at 5 Gbps because of the port it is in. =lsusb= will not tell you that. busbar puts every device next to the link it is really using, and says in one sentence what holds it back and what to try.
+
+One program, three faces over one library: a command line, a terminal interface (=-b tui=) and a GTK window (=-b gtk=). It only reads; it never changes a driver, a setting or a device.
+
+* Status
+
+Early. Version 0.0.1 is the scaffold: the build, the library's threading foundation and its tests. The plan for each version is in [[file:docs/roadmap.org][the roadmap]].
+
+* Build
+
+Fedora packages: =gcc make pkgconf-pkg-config glib2-devel json-glib-devel libyaml-devel=, for the interfaces =gtk4-devel libadwaita-devel ncurses-devel=, and optionally =libdrm-devel= for display refresh rates.
+
+#+begin_src bash
+git submodule update --init
+make
+make check
+./build/release/busbar --help
+#+end_src
+
+More in [[file:docs/building.org][building]].
+
+* Documentation
+
+Start at [[file:docs/index.org][docs/index.org]]. Contributors and agents: read [[file:AGENTS.md][AGENTS.md]] first.
+
+* Credits and license
+
+AGPL-3.0-or-later. busbar is a derivative of [[https://github.com/TriptoAfsin/plugged][Plugged]] by the Plugged contributors, whose rules and wording it builds on; see [[file:NOTICE][NOTICE]].

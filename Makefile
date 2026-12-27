@@ -73,11 +73,17 @@ CLIENT_SOURCES := \
 	clients/main.c \
 	clients/busbar-client.c \
 	clients/cli/busbar-cli.c
+ifeq ($(GTK),1)
+CLIENT_SOURCES += clients/gtk/busbar-gtk.c clients/gtk/busbar-gtk-page.c clients/gtk/busbar-gtk-dialogs.c
+endif
 ifeq ($(TUI),1)
 CLIENT_SOURCES += clients/tui/busbar-tui.c clients/tui/busbar-tui-draw.c
 endif
 
 TESTS := test-core test-io test-rules test-probe test-app test-cli
+ifeq ($(GTK),1)
+TESTS += test-gtk
+endif
 ifeq ($(TUI),1)
 TESTS += test-tui
 endif

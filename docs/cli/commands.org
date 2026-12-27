@@ -43,7 +43,7 @@ These do something:
 - =-s, --sort COLUMN= :: sort the table; write =--sort=-COLUMN= for the largest first. Data formats keep their order.
 - =-a, --all= :: list hubs and controllers too
 - =--ids= :: show serial numbers and addresses, which are otherwise left out everywhere
-- =-b, --backend= :: =cli= (default); [[file:../tui/tui.org][=tui=]]; =gtk= comes with a later version
+- =-b, --backend= :: =cli= (default); [[file:../tui/tui.org][=tui=]]; [[file:../gtk/gtk.org][=gtk=]]
 - =-y, --yes= :: eject without asking
 - =-q, --quiet= :: print nothing but errors
 - =--open= :: with =search=, open the browser

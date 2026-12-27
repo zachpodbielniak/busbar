@@ -62,6 +62,12 @@ $(WATCH_UNIT): data/busbar-watch.service.in config.mk
 	@mkdir -p $(@D)
 	sed -e 's|@BINDIR@|$(BINDIR)|g' $< > $@
 
+# this one is the client, with the test in place of main()
+$(OUTDIR)/tests/test-gtk: tests/test-gtk.c $(filter-out %/main.o,$(CLIENT_OBJECTS)) $(LIB_STATIC) $(YAML_GLIB_LIB) $(BUILD_FLAGS_STAMP)
+	@mkdir -p $(@D)
+	$(CC) $(CLIENT_CFLAGS) $(GTK_CFLAGS) -DBUSBAR_COMPILATION -Isrc -Iclients -Itests -DBUSBAR_TEST_FIXTURES='"$(CURDIR)/tests/fixtures"' -MMD -MP \
+		$(filter %.c %.o,$^) -o $@ $(LDFLAGS_SAN) $(LIB_STATIC) $(YAML_GLIB_LIB) $(LIB_PKG_LIBS) $(OPT_LIBS) $(GTK_LIBS) $(TUI_LIBS) -lm
+
 $(PC_FILE): busbar.pc.in config.mk
 	@mkdir -p $(@D)
 	sed -e 's|@PREFIX@|$(PREFIX)|g' -e 's|@LIBDIR@|$(LIBDIR)|g' -e 's|@INCLUDEDIR@|$(INCLUDEDIR)|g' \
@@ -84,10 +90,16 @@ install: all  ## Install the binary, library, headers, pkg-config file and user 
 	ln -sf $(LIB_SONAME) $(DESTDIR)$(LIBDIR)/$(LIB_DEVLINK)
 	$(INSTALL) -m 644 $(PC_FILE) $(DESTDIR)$(PKGCONFIGDIR)/
 	$(INSTALL) -D -m 644 $(WATCH_UNIT) $(DESTDIR)$(USERUNITDIR)/busbar-watch.service
+ifeq ($(GTK),1)
+	$(INSTALL) -D -m 644 data/org.busbar.Client.desktop $(DESTDIR)$(PREFIX)/share/applications/org.busbar.Client.desktop
+	$(INSTALL) -D -m 644 data/org.busbar.Client.svg $(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/apps/org.busbar.Client.svg
+endif
 	@for h in $(PUBLIC_HEADERS); do \
 		$(INSTALL) -D -m 644 $$h $(DESTDIR)$(INCLUDEDIR)/busbar-$(API_VERSION)/$${h#src/} || exit 1; done
 	$(INSTALL) -D -m 644 $(VERSION_H) $(DESTDIR)$(INCLUDEDIR)/busbar-$(API_VERSION)/busbar-version.h
 uninstall:  ## Remove what install put in place
 	rm -f $(DESTDIR)$(BINDIR)/busbar $(DESTDIR)$(LIBDIR)/$(LIB_BASENAME).* $(DESTDIR)$(PKGCONFIGDIR)/$(notdir $(PC_FILE))
 	rm -f $(DESTDIR)$(USERUNITDIR)/busbar-watch.service
+	rm -f $(DESTDIR)$(PREFIX)/share/applications/org.busbar.Client.desktop
+	rm -f $(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/apps/org.busbar.Client.svg
 	rm -rf $(DESTDIR)$(INCLUDEDIR)/busbar-$(API_VERSION)

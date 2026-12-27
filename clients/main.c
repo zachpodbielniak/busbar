@@ -11,6 +11,11 @@
 #include <string.h>
 #include <unistd.h>
 
+#ifdef BUSBAR_HAVE_GTK
+#define BACKEND_GTK ", gtk"
+#else
+#define BACKEND_GTK ""
+#endif
 #ifdef BUSBAR_HAVE_TUI
 #define BACKEND_TUI ", tui"
 #else
@@ -141,6 +146,10 @@ run(void)
 		        ? busbar_config_get_text(busbar_app_get_config(app), "general.backend") : "cli";
 	if (strcmp(backend, "cli") == 0)
 		return busbar_cli_run(app, &options);
+#ifdef BUSBAR_HAVE_GTK
+	if (strcmp(backend, "gtk") == 0)
+		return busbar_gtk_run(app, &options);
+#endif
 #ifdef BUSBAR_HAVE_TUI
 	if (strcmp(backend, "tui") == 0)
 	{
@@ -150,7 +159,7 @@ run(void)
 		return EXIT_USAGE;
 	}
 #endif
-	g_printerr("busbar: this build has no backend \"%s\". It has: cli" BACKEND_TUI "\n", backend);
+	g_printerr("busbar: this build has no backend \"%s\". It has: cli" BACKEND_TUI BACKEND_GTK "\n", backend);
 	return EXIT_USAGE;
 }
 

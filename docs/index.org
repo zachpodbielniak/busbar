@@ -5,6 +5,7 @@
 * Using it
 - [[file:cli/commands.org][Command line]]: commands, options, filters, exit status
 - [[file:tui/tui.org][Terminal interface]]: keys, mouse, small screens
+- [[file:gtk/gtk.org][GTK interface]]: the window, keys, themes
 - [[file:reports/formats.org][Reports and formats]]: HTML, Markdown, org, and the shape of the data
 - [[file:themes/themes.org][Themes]]: the built-in ones and your own
 - [[file:configuration/settings.org][Settings]]: every setting, names and places

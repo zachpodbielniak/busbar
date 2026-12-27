@@ -23,7 +23,7 @@ make print-deps                 # Fedora packages
 make help                       # every target
 ```
 
-Run `make clean` and `make` as separate steps, never `make -j clean all`. Zero warnings, and never by lowering the warning flags. Tests are hermetic: a private HOME, no session bus, no display, fixture device trees. A test never needs real hardware.
+Run `make clean` and `make` as separate steps, never `make -j clean all`. Zero warnings, and never by lowering the warning flags. Tests are hermetic: a private HOME, no session bus, no display but a private one for the GTK client, fixture device trees. A test never needs real hardware.
 
 ## Code style
 

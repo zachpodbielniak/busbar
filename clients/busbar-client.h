@@ -43,6 +43,13 @@ busbar_tui_run(
 	const ClientOptions *options
 );
 
+/* Only in a build with GTK=1. */
+int
+busbar_gtk_run(
+	BusbarApp           *app,
+	const ClientOptions *options
+);
+
 gboolean
 client_parse_page(
 	const ClientOptions  *options,

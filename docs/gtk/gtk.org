@@ -1,0 +1,45 @@
+#+title: GTK interface
+#+description: The window, its keys, and how it behaves
+#+authors: Zach Podbielniak
+
+=busbar -b gtk [PAGE] [FILTER...]= opens it, on a page and with a filter if you like: =busbar -b gtk list is:slow=. =make install= adds it to the applications menu too. To have a bare =busbar= open it, run =busbar config set general.backend gtk=.
+
+It shows the same pages as the [[file:../cli/commands.org][command line]], and follows the hardware: what you plug in appears by itself, and is recorded in the [[file:../history/log.org][event log]] unless another client already does that.
+
+* The window
+
+- The pages are on the left, with the number of issues beside theirs.
+- Click a device, or an issue about one, to see all of it on the right, with buttons for what can be done with it. The same actions are in a row's right-click menu.
+- Click a column's name to sort by it, again to turn the order around, and once more for the usual order.
+- The menu shows tables as cards, lists hubs and controllers too, and shows serial numbers and addresses, which are hidden otherwise.
+- On a small window the sides lie over the page, and close by themselves.
+- A long table shows 200 rows at a time.
+
+* Keys
+
+=Ctrl+?= shows these at any time.
+
+| Key | Does |
+|-----+------|
+| =Ctrl+K= | go to any page, action or device by typing part of its name |
+| =Ctrl+F= | filter as you type, in the [[file:../cli/commands.org][filter language]]; =Esc= takes it back |
+| =Alt+1= to =Alt+0= | a page |
+| =Ctrl+R= | scan again |
+| =Ctrl+E= | eject the chosen drive; asks first |
+| =F2= | give the chosen device a name of your own; an empty one takes it back |
+| =Ctrl+L= | say where its port is |
+| =Ctrl+O= | search for it online, in your browser |
+| =Ctrl+S= | export this page or everything; the file's ending picks the format |
+| =Ctrl+T= | themes |
+| =Ctrl+,= | settings; each is saved as you change it |
+| =Ctrl+Q= | quit |
+
+* Themes
+
+A [[file:../themes/themes.org][theme]] colours the whole window. =system= leaves the colours to the desktop, with its light or dark preference.
+
+* How it is built
+
+=clients/gtk/= draws the documents that the library builds, and calls =BusbarApp= for everything else. It reads no file and asks no bus. A page is only drawn again when its text changed, so a scan that finds nothing new moves nothing under the pointer.
+
+=tests/test-gtk.c= runs the client on GTK's broadway display server, on a socket in the test's private folder. It opens every page and dialog without touching your session, and is skipped without =gtk4-broadwayd= (Fedora: =gtk4=).

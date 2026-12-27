@@ -11,6 +11,14 @@
 | 0.4.0 | GTK interface | done |
 | 0.5.0 | MCP server, GObject Introspection, parity checks over every client | done |
 
+* Not yet tested on real hardware
+
+Safe eject and dropout detection pass their automated tests, but nobody has tried them with a real USB drive yet. To do so:
+
+1. Run =busbar watch= and plug the drive in.
+2. With the drive unmounted, pull it and plug it back in within 60 seconds. =busbar log= should show a dropout.
+3. Run =busbar eject NAME= and confirm. It should say that the drive can be unplugged, and after unplugging it =busbar log= should show no new dropout.
+
 * Later
 
 - The best free port for a device that is held back by the one it is in

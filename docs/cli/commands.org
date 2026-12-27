@@ -10,6 +10,7 @@
 |---------+--------|
 | =summary= | counts, and every issue |
 | =list= (or =devices=) | every device, with the speed it runs at and could |
+| =tree= | what is plugged into what, hubs included |
 | =device NAME= | one device in full; a name, part of one, or an id from =list= |
 | =ports= | every port, what it can do and what is in it |
 | =board= | the board, and where PCIe lanes come from |
@@ -39,9 +40,10 @@ These do something:
 - =-f, --format= :: =text=, =md=, =org=, =html=, =json=, =yaml= or =csv=; see [[file:../reports/formats.org][formats]]
 - =-o, --output FILE= :: write there; the file's ending picks the format unless =-f= does
 - =--theme NAME= :: colours for text and HTML; see [[file:../themes/themes.org][themes]]
+- =-s, --sort COLUMN= :: sort the table; write =--sort=-COLUMN= for the largest first. Data formats keep their order.
 - =-a, --all= :: list hubs and controllers too
 - =--ids= :: show serial numbers and addresses, which are otherwise left out everywhere
-- =-b, --backend= :: =cli= (default); =tui= and =gtk= come with later versions
+- =-b, --backend= :: =cli= (default); [[file:../tui/tui.org][=tui=]]; =gtk= comes with a later version
 - =-y, --yes= :: eject without asking
 - =-q, --quiet= :: print nothing but errors
 - =--open= :: with =search=, open the browser
@@ -79,6 +81,8 @@ A serial number is never matched, so a filter cannot be used to guess one.
 
 #+begin_src bash
 busbar list bus:usb -kind:keyboard
+busbar list "--sort=-runs at"
+busbar tree bus:usb
 busbar device "990 PRO"
 busbar ports is:free -f json | yq '.ports[].name'
 busbar report -o report.html --theme nord

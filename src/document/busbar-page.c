@@ -845,6 +845,114 @@ build_log(
 		nothing(b, "Nothing is logged yet. busbar records what is plugged in and out while a client or \"busbar watch\" runs.");
 }
 
+/* ── tree ────────────────────────────────────────────────────────────── */
+
+typedef struct
+{
+	Build       *b;
+	BusbarBlock *table;
+	gboolean    *wanted;	/* by a device's place in the snapshot */
+	gboolean    *done;
+} Tree;
+
+static const BusbarDevice *
+device_at(
+	const Build *b,
+	guint        i
+){
+	return (const BusbarDevice *)g_ptr_array_index(b->snapshot->devices, i);
+}
+
+/* Which device @device is plugged into, or -1. */
+static gint
+find_parent(
+	const Build        *b,
+	const BusbarDevice *device
+){
+	guint i;
+
+	for (i = 0; device->parent != NULL && i < b->snapshot->devices->len; i++)
+		if (device_at(b, i) != device && strcmp(device_at(b, i)->id, device->parent) == 0)
+			return (gint)i;
+	return -1;
+}
+
+/* @index and what is plugged into it.  @done keeps a loop, which only
+ * nonsense from the kernel could make, from running forever. */
+static void
+add_branch(
+	Tree        *tree,
+	guint        index,
+	const gchar *indent,
+	const gchar *branch,
+	const gchar *below
+){
+	const BusbarDevice *device = device_at(tree->b, index);
+	g_autofree gchar *name = g_strconcat(indent, branch, device->name, NULL);
+	g_autofree gchar *inner = g_strconcat(indent, below, NULL);
+	BusbarRow *row = busbar_block_add_row(tree->table, device->handle);
+	gint last = -1;
+	guint i;
+
+	tree->done[index] = TRUE;
+	busbar_row_add_cell(row, name, device->is_hidden || !device->is_connected ? BUSBAR_TONE_DIM : BUSBAR_TONE_NORMAL);
+	add_speed_cell(row, device);
+	add_capable_cell(row, &device->capable);
+	busbar_row_add_cell(row, port_name(tree->b->snapshot, device), BUSBAR_TONE_DIM);
+	for (i = 0; i < tree->b->snapshot->devices->len; i++)
+		if (tree->wanted[i] && !tree->done[i] && find_parent(tree->b, device_at(tree->b, i)) == (gint)index)
+			last = (gint)i;
+	for (i = 0; (gint)i <= last; i++)
+		if (tree->wanted[i] && !tree->done[i] && find_parent(tree->b, device_at(tree->b, i)) == (gint)index)
+			add_branch(tree, i, inner, (gint)i == last ? "└─ " : "├─ ", (gint)i == last ? "   " : "│  ");
+}
+
+static void
+build_tree(
+	Build *b
+){
+	guint n = b->snapshot->devices->len;
+	g_autofree gboolean *wanted = g_new0(gboolean, n + 1);
+	g_autofree gboolean *done = g_new0(gboolean, n + 1);
+	Tree tree;
+	gint bus = -1;
+	guint i;
+
+	tree.b = b;
+	tree.table = NULL;
+	tree.wanted = wanted;
+	tree.done = done;
+	/* what matches, and whatever it hangs on */
+	for (i = 0; i < n; i++)
+	{
+		gint up = (gint)i;
+
+		if ((device_at(b, i)->is_hidden && !b->options->show_all) || !busbar_query_matches_device(b->query, b->snapshot, device_at(b, i)))
+			continue;
+		while (up >= 0 && !wanted[up])
+		{
+			wanted[up] = TRUE;
+			up = find_parent(b, device_at(b, (guint)up));
+		}
+	}
+	for (i = 0; i < n; i++)
+	{
+		const BusbarDevice *device = device_at(b, i);
+
+		if (!wanted[i] || done[i] || find_parent(b, device) >= 0)
+			continue;
+		if ((gint)device->bus != bus)
+		{
+			bus = (gint)device->bus;
+			busbar_document_add_heading(b->doc, 2, busbar_bus_get_label(device->bus));
+			tree.table = busbar_document_add_table(b->doc, "Name|Runs at|Can do|Port");
+		}
+		add_branch(&tree, i, "", "", "");
+	}
+	if (tree.table == NULL)
+		nothing(b, "No devices were found.");
+}
+
 /* ── fleet ───────────────────────────────────────────────────────────── */
 
 static gint
@@ -930,6 +1038,7 @@ static const struct
 {
 	{ "summary", "Summary", "Counts, and everything worth a look", "view-grid-symbolic", build_summary },
 	{ "devices", "Devices", "Every device, with the speed it runs at and could", "view-list-symbolic", build_devices },
+	{ "tree", "Tree", "What is plugged into what, hubs included", "view-continuous-symbolic", build_tree },
 	{ "device", "Device", "One device in full", "dialog-information-symbolic", build_device },
 	{ "ports", "Ports", "Every port, what it can do and what is in it", "drive-removable-media-usb-symbolic", build_ports },
 	{ "board", "Board", "The board, and where PCIe lanes come from", "computer-symbolic", build_board },
@@ -1061,6 +1170,9 @@ busbar_page_build(
 	b.query = query;
 	b.doc = busbar_document_new(pages[page].title);
 	pages[page].build(&b);
+	/* a tree in another order is no tree */
+	if (b.options->sort != NULL && page != BUSBAR_PAGE_TREE && !busbar_document_sort(b.doc, b.options->sort, error))
+		g_clear_pointer(&b.doc, busbar_document_unref);
 	return b.doc;
 }
 
@@ -1093,7 +1205,7 @@ busbar_report_build(
 
 		/* one device has no page of its own here, and the summary already
 		 * has every issue */
-		if (i == BUSBAR_PAGE_DEVICE || i == BUSBAR_PAGE_ISSUES || (i == BUSBAR_PAGE_FLEET && state->fleet->len == 0))
+		if (i == BUSBAR_PAGE_DEVICE || i == BUSBAR_PAGE_TREE || i == BUSBAR_PAGE_ISSUES || (i == BUSBAR_PAGE_FLEET && state->fleet->len == 0))
 			continue;
 		page = busbar_page_build((BusbarPage)i, state, options, NULL);
 		busbar_document_add_heading(report, 1, page->title);

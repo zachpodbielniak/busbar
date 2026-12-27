@@ -310,3 +310,190 @@ busbar_format_get_name(
 ){
 	return (guint)format < G_N_ELEMENTS(format_names) ? format_names[format] : NULL;
 }
+
+/**
+ * busbar_block_has_same_columns:
+ * @self: a block
+ * @other: another one
+ *
+ * Returns: whether both are tables with the same columns, which are then
+ *   sections of one and line up
+ */
+gboolean
+busbar_block_has_same_columns(
+	const BusbarBlock *self,
+	const BusbarBlock *other
+){
+	guint i;
+
+	if (self->kind != BUSBAR_BLOCK_TABLE || other->kind != BUSBAR_BLOCK_TABLE || self->columns->len != other->columns->len)
+		return FALSE;
+	for (i = 0; i < self->columns->len; i++)
+		if (strcmp((const gchar *)g_ptr_array_index(self->columns, i), (const gchar *)g_ptr_array_index(other->columns, i)) != 0)
+			return FALSE;
+	return TRUE;
+}
+
+/* ── sorting ─────────────────────────────────────────────────────────── */
+
+/* What a cell that starts with a number is worth, units included: "480
+ * Mbps" is less than "5 Gbps", "2 days ago" more than "3 hours ago".
+ * FALSE when it is no number. */
+static gboolean
+parse_amount(
+	const gchar *text,
+	gdouble     *amount
+){
+	static const struct
+	{
+		const gchar *unit;
+		gdouble      times;
+	} units[] =
+	{
+		{ "K", 1e3 }, { "M", 1e6 }, { "G", 1e9 }, { "T", 1e12 }, { "minute", 60 }, { "hour", 3600 }, { "day", 86400 }
+	};
+	gchar *end = NULL;
+	guint i;
+
+	if (g_strcmp0(text, "Just now") == 0)
+	{
+		*amount = 0;
+		return TRUE;
+	}
+	if (!g_ascii_isdigit(*text))
+		return FALSE;
+	*amount = g_ascii_strtod(text, &end);
+	/* a date or a version is text */
+	if (*end != '\0' && *end != ' ' && *end != '%')
+		return FALSE;
+	while (*end == ' ')
+		end++;
+	for (i = 0; i < G_N_ELEMENTS(units); i++)
+		if (g_str_has_prefix(end, units[i].unit))
+		{
+			*amount *= units[i].times;
+			break;
+		}
+	return TRUE;
+}
+
+typedef struct
+{
+	guint    column;
+	gboolean largest_first;
+} Order;
+
+static gint
+compare_rows(
+	gconstpointer a,
+	gconstpointer b,
+	gpointer      user_data
+){
+	const Order *order = (const Order *)user_data;
+	const BusbarRow *x = *(const BusbarRow * const *)a;
+	const BusbarRow *y = *(const BusbarRow * const *)b;
+	const gchar *s = order->column < x->cells->len ? ((const BusbarCell *)g_ptr_array_index(x->cells, order->column))->text : "-";
+	const gchar *t = order->column < y->cells->len ? ((const BusbarCell *)g_ptr_array_index(y->cells, order->column))->text : "-";
+	gboolean s_empty = *s == '\0' || strcmp(s, "-") == 0;
+	gboolean t_empty = *t == '\0' || strcmp(t, "-") == 0;
+	gdouble m = 0;
+	gdouble n = 0;
+	gint result;
+
+	/* what has no value is last either way round */
+	if (s_empty || t_empty)
+		return (gint)s_empty - (gint)t_empty;
+	if (parse_amount(s, &m) && parse_amount(t, &n))
+		result = m < n ? -1 : m > n;
+	else
+	{
+		g_autofree gchar *s_key = NULL;
+		g_autofree gchar *t_key = NULL;
+		g_autofree gchar *s_folded = g_utf8_casefold(s, -1);
+		g_autofree gchar *t_folded = g_utf8_casefold(t, -1);
+
+		/* this one knows that x4 comes before x16 */
+		s_key = g_utf8_collate_key_for_filename(s_folded, -1);
+		t_key = g_utf8_collate_key_for_filename(t_folded, -1);
+		result = strcmp(s_key, t_key);
+	}
+	return order->largest_first ? -result : result;
+}
+
+/* Which column of @block is called @name, or -1. */
+static gint
+find_column(
+	const BusbarBlock *block,
+	const gchar       *name
+){
+	guint i;
+
+	for (i = 0; block->kind == BUSBAR_BLOCK_TABLE && i < block->columns->len; i++)
+		if (g_ascii_strcasecmp((const gchar *)g_ptr_array_index(block->columns, i), name) == 0)
+			return (gint)i;
+	return -1;
+}
+
+/**
+ * busbar_document_sort:
+ * @self: a document that nobody else has yet
+ * @column: a column's name, with a "-" before it for the largest first
+ * @error: return location for an error
+ *
+ * Sorts the tables that have @column.  Tables that are sections of one
+ * become one, without the headings between them.
+ *
+ * Returns: whether there is such a column, or no table at all
+ */
+gboolean
+busbar_document_sort(
+	BusbarDocument  *self,
+	const gchar     *column,
+	GError         **error
+){
+	g_autoptr(GString) known = g_string_new(NULL);
+	BusbarBlock *first = NULL;
+	Order order;
+	guint i;
+	guint k;
+
+	g_return_val_if_fail(self != NULL && column != NULL, FALSE);
+
+	order.largest_first = *column == '-';
+	order.column = 0;
+	column += order.largest_first;
+	for (i = 0; i < self->blocks->len; i++)
+	{
+		BusbarBlock *block = (BusbarBlock *)g_ptr_array_index(self->blocks, i);
+		gint at = find_column(block, column);
+
+		if (block->kind == BUSBAR_BLOCK_TABLE && known->len == 0)
+			for (k = 0; k < block->columns->len; k++)
+				g_string_append_printf(known, "%s%s", k > 0 ? ", " : "", (const gchar *)g_ptr_array_index(block->columns, k));
+		if (at < 0)
+			continue;
+		if (first == NULL)
+		{
+			first = block;
+			order.column = (guint)at;
+		}
+		else if (!busbar_block_has_same_columns(first, block))
+			continue;
+		/* the section's heading goes first, then all but its rows */
+		if (i > 0 && ((const BusbarBlock *)g_ptr_array_index(self->blocks, i - 1))->kind == BUSBAR_BLOCK_HEADING)
+			g_ptr_array_remove_index(self->blocks, --i);
+		if (block == first)
+			continue;
+		while (block->rows->len > 0)
+			g_ptr_array_add(first->rows, g_ptr_array_steal_index(block->rows, 0));
+		g_ptr_array_remove_index(self->blocks, i--);
+	}
+	if (first != NULL)
+		g_ptr_array_sort_with_data(first->rows, compare_rows, &order);
+	else if (known->len > 0)
+	{
+		g_set_error(error, BUSBAR_ERROR, BUSBAR_ERROR_INVALID, "There is no column \"%s\" here. There are: %s", column, known->str);
+		return FALSE;
+	}
+	return TRUE;
+}

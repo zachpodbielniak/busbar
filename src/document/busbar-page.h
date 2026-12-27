@@ -26,6 +26,7 @@ G_BEGIN_DECLS
  * BusbarPage:
  * @BUSBAR_PAGE_SUMMARY: counts and issues
  * @BUSBAR_PAGE_DEVICES: every device
+ * @BUSBAR_PAGE_TREE: what is plugged into what
  * @BUSBAR_PAGE_DEVICE: one device in full
  * @BUSBAR_PAGE_PORTS: ports, free ones included
  * @BUSBAR_PAGE_BOARD: the board and where lanes come from
@@ -42,6 +43,7 @@ typedef enum
 {
 	BUSBAR_PAGE_SUMMARY,
 	BUSBAR_PAGE_DEVICES,
+	BUSBAR_PAGE_TREE,
 	BUSBAR_PAGE_DEVICE,
 	BUSBAR_PAGE_PORTS,
 	BUSBAR_PAGE_BOARD,
@@ -82,6 +84,8 @@ struct _BusbarState
  * @device: (nullable): for %BUSBAR_PAGE_DEVICE, a handle or a name
  * @show_all: list hubs and controllers too
  * @show_ids: show serial numbers and addresses
+ * @sort: (nullable): the column to sort tables by, with a "-" before it
+ *   for the largest first
  *
  * What to put on a page.  All zero is a good default.
  */
@@ -91,6 +95,7 @@ typedef struct
 	const gchar *device;
 	gboolean     show_all;
 	gboolean     show_ids;
+	const gchar *sort;
 } BusbarPageOptions;
 
 /**

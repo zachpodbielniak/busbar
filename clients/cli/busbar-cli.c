@@ -137,7 +137,7 @@ show_page(
 	Cli *cli
 ){
 	BusbarState *state = busbar_app_get_state(cli->app);
-	BusbarPageOptions options = { NULL, NULL, FALSE, FALSE };
+	BusbarPageOptions options = { NULL, NULL, FALSE, FALSE, NULL };
 	BusbarRenderOptions render;
 	g_autofree gchar *text = NULL;
 	g_autoptr(GError) error = NULL;
@@ -146,6 +146,7 @@ show_page(
 	options.device = cli->rest;
 	options.show_all = cli->options->show_all || busbar_config_get_bool(busbar_app_get_config(cli->app), "general.show_all");
 	options.show_ids = cli->options->show_ids;
+	options.sort = cli->options->sort;
 	fill_render(cli, &render);
 	text = cli->command != NULL ? busbar_report_render(state, &options, &render)
 	                            : busbar_page_render(cli->page, state, &options, &render, &error);

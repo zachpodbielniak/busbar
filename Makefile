@@ -41,6 +41,7 @@ LIB_SOURCES := \
 	src/rules/busbar-query.c \
 	src/theme/busbar-theme.c \
 	src/document/busbar-document.c \
+	src/document/busbar-layout.c \
 	src/document/busbar-render.c \
 	src/document/busbar-page.c \
 	src/document/busbar-data.c \
@@ -59,6 +60,7 @@ PUBLIC_HEADERS := \
 	src/rules/busbar-query.h \
 	src/theme/busbar-theme.h \
 	src/document/busbar-document.h \
+	src/document/busbar-layout.h \
 	src/document/busbar-page.h \
 	src/util/busbar-output.h \
 	src/config/busbar-config.h \
@@ -69,9 +71,16 @@ PUBLIC_HEADERS := \
 # ── the binary (presentation only) ─────────────────────────────────────
 CLIENT_SOURCES := \
 	clients/main.c \
+	clients/busbar-client.c \
 	clients/cli/busbar-cli.c
+ifeq ($(TUI),1)
+CLIENT_SOURCES += clients/tui/busbar-tui.c clients/tui/busbar-tui-draw.c
+endif
 
 TESTS := test-core test-io test-rules test-probe test-app test-cli
+ifeq ($(TUI),1)
+TESTS += test-tui
+endif
 
 LIB_OBJECTS    := $(LIB_SOURCES:src/%.c=$(OBJDIR)/lib/%.o)
 CLIENT_OBJECTS := $(CLIENT_SOURCES:clients/%.c=$(OBJDIR)/clients/%.o)

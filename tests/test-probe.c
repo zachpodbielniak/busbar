@@ -128,7 +128,7 @@ test_formats(void)
 	for (format = BUSBAR_FORMAT_TEXT; format <= BUSBAR_FORMAT_CSV; format++)
 	{
 		BusbarRenderOptions render = { BUSBAR_FORMAT_TEXT, 0, TRUE, NULL };
-		BusbarPageOptions options = { NULL, "Fast", TRUE, FALSE };
+		BusbarPageOptions options = { NULL, "Fast", TRUE, FALSE, NULL };
 		g_autofree gchar *report = NULL;
 
 		render.format = (BusbarFormat)format;

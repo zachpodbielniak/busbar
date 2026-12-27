@@ -12,12 +12,16 @@
 | The GTK window (=GTK=1=) | =gtk4-devel libadwaita-devel= |
 | The terminal interface (=TUI=1=) | =ncurses-devel= |
 | Display refresh rates (=DRM=1=) | =libdrm-devel= |
+| The MCP server (=MCP=1=) | =libsoup3-devel libdex-devel= |
+| Introspection data (=make gir=) | =gobject-introspection-devel= |
 | At run time, each optional | =hwdata= (names), =iw= (Wi-Fi rates), =udisks2= (drive health, eject), =bluez= (Bluetooth) |
 
 * Switches
 
-=GTK=, =TUI= and =DRM= are detected, and =0= or =1= sets one by hand. =DEBUG=1=, =ASAN=1= and =UBSAN=1= build into =build/debug= (with =DEBUG=1=) for development. =PREFIX=, =LIBDIR= and =DESTDIR= work as usual.
+=GTK=, =TUI=, =DRM= and =MCP= are detected, and =0= or =1= sets one by hand. =DEBUG=1=, =ASAN=1= and =UBSAN=1= build into =build/debug= (with =DEBUG=1=) for development. =PREFIX=, =LIBDIR= and =DESTDIR= work as usual.
 
 * Targets
 
-=make help= lists them. =make check= runs the layering check, the blocking-call check and the tests.
+=make help= lists them. =make check= runs the layering check, the blocking-call check and the tests. =make gir= builds the GObject Introspection data, which =make install= then installs too.
+
+The submodules in =deps/= are linked into libbusbar privately. =git submodule update --init= fetches them.

@@ -52,7 +52,6 @@ typedef enum
  * @BUSBAR_COLOR_SELECTION_BG: behind a selected row
  * @BUSBAR_COLOR_SELECTION_FG: text on a selected row
  * @BUSBAR_COLOR_DIM: less important text
- * @BUSBAR_N_COLORS: how many there are
  */
 typedef enum
 {
@@ -73,9 +72,11 @@ typedef enum
 	BUSBAR_COLOR_LINK,
 	BUSBAR_COLOR_SELECTION_BG,
 	BUSBAR_COLOR_SELECTION_FG,
-	BUSBAR_COLOR_DIM,
-	BUSBAR_N_COLORS
+	BUSBAR_COLOR_DIM
 } BusbarColor;
+
+/* outside the enumeration: inside, bindings would name its members badly */
+#define BUSBAR_N_COLORS (BUSBAR_COLOR_DIM + 1)
 
 BusbarTheme *
 busbar_theme_get_builtin(

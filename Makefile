@@ -45,7 +45,8 @@ LIB_SOURCES := \
 	src/document/busbar-render.c \
 	src/document/busbar-page.c \
 	src/document/busbar-data.c \
-	src/core/busbar-app.c
+	src/core/busbar-app.c \
+	src/mcp/busbar-mcp.c
 
 PUBLIC_HEADERS := \
 	src/busbar.h \
@@ -66,7 +67,8 @@ PUBLIC_HEADERS := \
 	src/config/busbar-config.h \
 	src/fleet/busbar-fleet.h \
 	src/action/busbar-action.h \
-	src/core/busbar-app.h
+	src/core/busbar-app.h \
+	src/mcp/busbar-mcp.h
 
 # ── the binary (presentation only) ─────────────────────────────────────
 CLIENT_SOURCES := \
@@ -81,6 +83,9 @@ CLIENT_SOURCES += clients/tui/busbar-tui.c clients/tui/busbar-tui-draw.c
 endif
 
 TESTS := test-core test-io test-rules test-probe test-app test-cli
+ifeq ($(MCP),1)
+TESTS += test-mcp
+endif
 ifeq ($(GTK),1)
 TESTS += test-gtk
 endif
@@ -128,7 +133,7 @@ print-deps:  ## Print the Fedora packages busbar builds and runs with
 	@echo "required: $(FEDORA_REQUIRED)"; echo "clients:  $(FEDORA_CLIENTS)"
 	@echo "optional: $(FEDORA_OPTIONAL)"; echo "runtime:  $(FEDORA_RUNTIME)"
 show-config:  ## Print what this build would contain
-	@echo "busbar $(VERSION) ($(BUILD_TYPE)) GTK=$(GTK) TUI=$(TUI) DRM=$(DRM) ASAN=$(ASAN) UBSAN=$(UBSAN) PREFIX=$(PREFIX)"
+	@echo "busbar $(VERSION) ($(BUILD_TYPE)) GTK=$(GTK) TUI=$(TUI) DRM=$(DRM) MCP=$(MCP) ASAN=$(ASAN) UBSAN=$(UBSAN) PREFIX=$(PREFIX)"
 help:  ## List the targets
 	@grep -hE '^[a-z][a-z -]*:.*  ## ' Makefile rules.mk | sed -E 's/:.*  ## /\t/' | sort | expand -t 28
 

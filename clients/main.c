@@ -77,6 +77,7 @@ describe_commands(void)
 		"  place      Say where a device's port is: place DEVICE back|front|side|internal|auto\n"
 		"  search     Where to read about a device; --open goes there\n"
 		"  themes     The colour themes there are\n"
+		"  mcp        Answer an AI agent on standard input and output, read-only\n"
 		"  config     The settings: config [get KEY | set KEY VALUE | path]\n"
 		"\n"
 		"Filters:\n");

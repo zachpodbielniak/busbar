@@ -452,6 +452,8 @@ add_actions(
 	{
 		g_autofree gchar *full = g_strconcat("win.", busbar_action_get_name((BusbarAction)i), NULL);
 
+		/* one the library has and this list lacks */
+		g_assert(library_actions[i].run != NULL);
 		action = g_simple_action_new(busbar_action_get_name((BusbarAction)i), NULL);
 		g_object_set_data(G_OBJECT(action), "busbar-action", GINT_TO_POINTER((gint)i));
 		g_signal_connect(action, "activate", G_CALLBACK(on_library_action), gui);

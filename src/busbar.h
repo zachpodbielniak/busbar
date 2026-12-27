@@ -27,6 +27,7 @@
 #include "document/busbar-page.h"
 #include "util/busbar-output.h"
 #include "core/busbar-app.h"
+#include "mcp/busbar-mcp.h"
 #include "busbar-version.h"
 
 #undef BUSBAR_INSIDE

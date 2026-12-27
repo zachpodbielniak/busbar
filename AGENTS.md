@@ -18,7 +18,8 @@ Guide for agents and contributors. busbar shows what is plugged into a Linux com
 make                            # library and binary (build/release)
 make check                      # layering, blocking calls, tests
 make DEBUG=1 ASAN=1 UBSAN=1 tests
-make GTK=0 TUI=0 tests          # headless build
+make GTK=0 TUI=0 MCP=0 tests    # the least there is
+make gir                        # introspection; scanner warnings are errors
 make print-deps                 # Fedora packages
 make help                       # every target
 ```
@@ -45,8 +46,9 @@ Run `make clean` and `make` as separate steps, never `make -j clean all`. Zero w
 - `src/rules/` - `busbar-issue.c` (every judgement and its advice), `busbar-query.c` (filters)
 - `src/document/` - `busbar-page.c` (what each page shows), `busbar-data.c` (JSON/YAML), `busbar-layout.c` (lines for a character grid, used by text output and the TUI), `busbar-render.c`
 - `src/theme/`, `src/history/` - palettes; events, their diff and the log file
-- `data/` - the systemd user unit
-- `clients/cli/`, `clients/tui/` - the command line and terminal clients; `clients/busbar-client.c` - what the interactive ones share
+- `src/mcp/` - the pages as read-only tools for AI agents; the only file that knows mcp-glib
+- `data/` - the systemd user unit, desktop entry and icon
+- `clients/cli/`, `clients/tui/`, `clients/gtk/` - the clients; `clients/busbar-client.c` - what the interactive ones share
 - `tests/fixtures/*.tree` - invented computers as text; anything private in them holds the word SECRET
 - `clients/main.c` - options and the choice of frontend
 - `config.mk`, `rules.mk`, `Makefile` - configuration, rules, source lists and targets

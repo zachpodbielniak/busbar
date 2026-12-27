@@ -25,7 +25,6 @@ G_BEGIN_DECLS
  * @BUSBAR_ACTION_EXPORT: write a report
  * @BUSBAR_ACTION_THEME: change the colours
  * @BUSBAR_ACTION_CONFIGURE: change a setting
- * @BUSBAR_N_ACTIONS: how many there are
  *
  * Like the pages, this list keeps the clients alike: each offers all of
  * them, and the tests fail when one does not.
@@ -39,9 +38,11 @@ typedef enum
 	BUSBAR_ACTION_SEARCH,
 	BUSBAR_ACTION_EXPORT,
 	BUSBAR_ACTION_THEME,
-	BUSBAR_ACTION_CONFIGURE,
-	BUSBAR_N_ACTIONS
+	BUSBAR_ACTION_CONFIGURE
 } BusbarAction;
+
+/* outside the enumeration: inside, bindings would name its members badly */
+#define BUSBAR_N_ACTIONS (BUSBAR_ACTION_CONFIGURE + 1)
 
 const gchar *
 busbar_action_get_name(

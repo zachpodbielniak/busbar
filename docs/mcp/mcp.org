@@ -1,0 +1,43 @@
+#+title: MCP server
+#+description: Let an AI agent ask what is connected
+#+authors: Zach Podbielniak
+
+=busbar mcp= speaks the Model Context Protocol on standard input and output. An agent gets one tool for each of busbar's pages, and so the same answers as the [[file:../cli/commands.org][command line]].
+
+* Turning it on
+
+It is off, and says so, until you allow it:
+
+#+begin_src bash
+busbar config set mcp.enabled true
+#+end_src
+
+Then tell the agent's program to start =busbar mcp=. Most take a file like this:
+
+#+begin_src json
+{ "mcpServers": { "busbar": { "command": "busbar", "args": ["mcp"] } } }
+#+end_src
+
+* The tools
+
+=summary=, =devices=, =tree=, =device=, =ports=, =board=, =memory=, =power=, =network=, =storage=, =issues=, =log= and =fleet=. Each call scans anew.
+
+| Argument | Means |
+|----------+-------|
+| =filter= | the [[file:../cli/commands.org][filter language]] |
+| =sort= | a column's name, with =-= before it for the largest first |
+| =all= | hubs and controllers too |
+| =device= | for =device= only, and needed there: a name or an id |
+| =format= | =md= (default), =json= or =csv= |
+
+* What it does not do
+
+- It changes nothing. Ejecting, renaming and settings have no tool.
+- It never gives serial numbers or hardware addresses, and has no argument that would. The names of devices, this computer's name and its network links are in the answers, and go wherever the agent sends them.
+- It opens no network port.
+
+A device chooses its own name, so a hostile one could try to instruct the agent. The server tells the agent that names are data; that is advice, not a guarantee.
+
+* In another program
+
+=busbar_mcp_serve_async()= serves on any pair of streams that do not block, for a host that has them. =busbar_mcp_is_supported()= tells whether the build has it: =MCP=0= leaves it out, together with libsoup and libdex.

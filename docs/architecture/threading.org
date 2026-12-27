@@ -25,6 +25,7 @@ For a program that embeds libbusbar this means:
 1. Helpers that block call =busbar_io_assert_worker()=, which aborts the program when the calling thread is not a worker. Test: =/io/guard=.
 2. =make blocking-check= fails when a call that can block appears outside =src/util/busbar-io.c= and =src/probe/=, or anywhere in =clients/=.
 3. =/io/stuck= holds a worker for good and checks that the main loop keeps its rhythm and the caller is answered on time.
+4. =/app/responsive= does the same to the whole library: a USB read that never returns, while a timer of 10 ms measures the longest pause of the main loop. The rest of the computer must still be found.
 
 * What it does not cover
 

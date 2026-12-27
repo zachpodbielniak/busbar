@@ -464,6 +464,110 @@ test_monitor(void)
 	g_assert_cmpuint(busbar_monitor_judge("", 0), ==, 0);
 }
 
+/* ── nothing blocks the main thread ──────────────────────────────────── */
+
+#define BEAT_MS   10
+#define LATE_MS   400	/* a loaded test machine is late too, but not like this */
+
+typedef struct
+{
+	gint64 last;
+	gint64 worst;	/* the longest the main loop did not turn, in us */
+	guint  beats;
+} Heart;
+
+static gboolean
+on_beat(
+	gpointer user_data
+){
+	Heart *heart = (Heart *)user_data;
+	gint64 now = g_get_monotonic_time();
+
+	heart->worst = MAX(heart->worst, now - heart->last);
+	heart->last = now;
+	heart->beats++;
+	return G_SOURCE_CONTINUE;
+}
+
+static GMutex sick_lock;
+static GCond sick_cond;
+static gboolean sick;
+
+gchar *
+__real_busbar_io_read(const gchar *path, gsize max_bytes, gsize *length, GError **error);
+
+gchar *
+__wrap_busbar_io_read(const gchar *path, gsize max_bytes, gsize *length, GError **error);
+
+/* The linker puts this in the place of busbar_io_read() (rules.mk).  While
+ * @sick is set, a USB device never answers, as a wedged one does not. */
+gchar *
+__wrap_busbar_io_read(
+	const gchar  *path,
+	gsize         max_bytes,
+	gsize        *length,
+	GError      **error
+){
+	g_mutex_lock(&sick_lock);
+	while (sick && strstr(path, "/bus/usb/") != NULL)
+		g_cond_wait(&sick_cond, &sick_lock);
+	g_mutex_unlock(&sick_lock);
+	return __real_busbar_io_read(path, max_bytes, length, error);
+}
+
+static void
+set_sick(
+	gboolean value
+){
+	g_mutex_lock(&sick_lock);
+	sick = value;
+	g_cond_broadcast(&sick_cond);
+	g_mutex_unlock(&sick_lock);
+}
+
+/* One source never answers.  The main loop must turn all the while, and
+ * everything else must still be found. */
+static void
+test_responsive(void)
+{
+	g_autofree gchar *root = fixture_build("desktop.tree");
+	g_autoptr(BusbarApp) app = NULL;
+	BusbarState *state;
+	Heart heart = { 0, 0, 0 };
+	guint source;
+	guint i;
+
+	heart.last = g_get_monotonic_time();
+	source = g_timeout_add(BEAT_MS, on_beat, &heart);
+	app = open_app(root);
+	set_sick(TRUE);
+	refresh(app);
+	state = busbar_app_get_state(app);
+	g_assert_cmpuint(state->snapshot->notes->len, >, 0);
+	g_assert_nonnull(strstr((const gchar *)g_ptr_array_index(state->snapshot->notes, 0), "did not answer"));
+	g_assert_nonnull(busbar_snapshot_find_device(state->snapshot, "Test NVMe", NULL));
+	/* what the clients do on the main thread is short as well */
+	for (i = 0; i < BUSBAR_N_PAGES; i++)
+	{
+		BusbarPageOptions options = { NULL, "Test NVMe", FALSE, FALSE, NULL };
+		BusbarRenderOptions render = { BUSBAR_FORMAT_HTML, 0, FALSE, NULL };
+		g_autofree gchar *text = busbar_page_render((BusbarPage)i, state, &options, &render, NULL);
+
+		g_assert_nonnull(text);
+		g_main_context_iteration(NULL, TRUE);
+	}
+	g_source_remove(source);
+	g_test_message("%u beats, the longest gap %d ms", heart.beats, (gint)(heart.worst / 1000));
+	g_assert_cmpuint(heart.beats, >, 100);
+	g_assert_cmpint(heart.worst, <, LATE_MS * 1000);
+	/* and once it answers again, so does busbar */
+	set_sick(FALSE);
+	g_usleep(300000);
+	refresh(app);
+	g_assert_nonnull(busbar_snapshot_find_device(busbar_app_get_state(app)->snapshot, "Fast", NULL));
+	fixture_remove(root);
+}
+
 int
 main(
 	int    argc,
@@ -480,5 +584,6 @@ main(
 	g_test_add_func("/app/eject-refused", test_eject_refused);
 	g_test_add_func("/app/search", test_search);
 	g_test_add_func("/app/monitor", test_monitor);
+	g_test_add_func("/app/responsive", test_responsive);
 	return g_test_run();
 }

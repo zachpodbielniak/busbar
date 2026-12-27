@@ -126,6 +126,24 @@ test_pages(void)
 		}
 }
 
+/* Every action of the library has a command; to scan is what each query
+ * does. */
+static void
+test_actions(void)
+{
+	g_autofree gchar *help = NULL;
+	guint i;
+
+	g_assert_cmpint(run("--help", &help, NULL), ==, 0);
+	for (i = 0; i < BUSBAR_N_ACTIONS; i++)
+	{
+		g_autofree gchar *command = g_strdup_printf("\n  %s ", busbar_action_get_name((BusbarAction)i));
+
+		if (i != BUSBAR_ACTION_SCAN && strstr(help, command) == NULL)
+			g_error("the command line lacks \"%s\"", busbar_action_get_name((BusbarAction)i));
+	}
+}
+
 /* `watch` runs until it is told to stop, and then ends well. */
 static void
 test_watch(void)
@@ -164,6 +182,7 @@ main(
 	g_setenv("BUSBAR_ROOT", root, TRUE);
 	g_test_add_func("/cli/commands", test_commands);
 	g_test_add_func("/cli/pages", test_pages);
+	g_test_add_func("/cli/actions", test_actions);
 	g_test_add_func("/cli/watch", test_watch);
 	result = g_test_run();
 	fixture_remove(root);

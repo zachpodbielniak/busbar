@@ -199,6 +199,19 @@ busbar_row_add_cell(
 	BusbarTone   tone
 );
 
+gboolean
+busbar_block_has_same_columns(
+	const BusbarBlock *self,
+	const BusbarBlock *other
+);
+
+gboolean
+busbar_document_sort(
+	BusbarDocument  *self,
+	const gchar     *column,
+	GError         **error
+);
+
 gchar *
 busbar_document_to_text(
 	BusbarDocument *self,

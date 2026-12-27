@@ -17,68 +17,13 @@
 
 /* ── text for a terminal ─────────────────────────────────────────────── */
 
-/* How many columns @text takes: wide characters take two. */
-static guint
-text_width(
-	const gchar *text
-){
-	guint width = 0;
-	const gchar *p;
-
-	for (p = text; *p != '\0'; p = g_utf8_next_char(p))
-	{
-		gunichar c = g_utf8_get_char(p);
-
-		if (!g_unichar_iszerowidth(c))
-			width += g_unichar_iswide(c) ? 2 : 1;
-	}
-	return width;
-}
-
-/* Appends @text in exactly @width columns: padded, or cut with "…". */
-static void
-append_fitted(
-	GString     *out,
-	const gchar *text,
-	guint        width,
-	gboolean     pad
-){
-	guint used = 0;
-	gboolean cut = text_width(text) > width;
-	const gchar *p;
-
-	for (p = text; *p != '\0' && width > 0; p = g_utf8_next_char(p))
-	{
-		gunichar c = g_utf8_get_char(p);
-		guint w = g_unichar_iszerowidth(c) ? 0 : g_unichar_iswide(c) ? 2 : 1;
-
-		if (used + w > width - (cut ? 1 : 0))
-			break;
-		g_string_append_unichar(out, c);
-		used += w;
-	}
-	if (cut && width > 0)
-	{
-		g_string_append(out, "…");
-		used++;
-	}
-	for (; pad && used < width; used++)
-		g_string_append_c(out, ' ');
-}
-
-typedef struct
-{
-	GString     *out;
-	guint        width;
-	gboolean     color;
-	BusbarTheme *theme;	/* NULL for the terminal's own colours */
-} Writer;
-
+/* The escape sequence that begins a text of @tone. */
 static void
 start(
-	Writer     *w,
-	BusbarTone  tone,
-	gboolean    bold
+	GString     *out,
+	BusbarTheme *theme,
+	BusbarTone   tone,
+	gboolean     is_bold
 ){
 	/* the terminal's own palette, so the text fits any scheme */
 	static const gchar * const plain[] = { "", "\033[2m", "\033[36m", "\033[32m", "\033[33m", "\033[31m" };
@@ -88,214 +33,18 @@ start(
 		BUSBAR_COLOR_ERROR
 	};
 
-	if (!w->color)
-		return;
-	if (bold)
-		g_string_append(w->out, "\033[1m");
-	if (w->theme != NULL && busbar_theme_get_variant(w->theme) != BUSBAR_THEME_SYSTEM)
+	if (is_bold)
+		g_string_append(out, "\033[1m");
+	if (theme != NULL && busbar_theme_get_variant(theme) != BUSBAR_THEME_SYSTEM)
 	{
 		guint8 r, g, b;
 
-		busbar_theme_get_rgb(w->theme, themed[tone], &r, &g, &b);
+		busbar_theme_get_rgb(theme, themed[tone], &r, &g, &b);
 		if (tone != BUSBAR_TONE_NORMAL)
-			g_string_append_printf(w->out, "\033[38;2;%u;%u;%um", r, g, b);
+			g_string_append_printf(out, "\033[38;2;%u;%u;%um", r, g, b);
 	}
 	else
-		g_string_append(w->out, plain[tone]);
-}
-
-static void
-stop(
-	Writer *w
-){
-	if (w->color)
-		g_string_append(w->out, "\033[0m");
-}
-
-/* @text over as many lines as it needs, each starting with @indent
- * spaces; the first line's are already there. */
-static void
-append_wrapped(
-	Writer      *w,
-	const gchar *text,
-	guint        indent
-){
-	g_auto(GStrv) words = g_strsplit(text, " ", -1);
-	guint room = w->width > indent + 20 ? w->width - indent : 20;
-	guint used = 0;
-	guint i;
-
-	for (i = 0; words[i] != NULL; i++)
-	{
-		guint width = text_width(words[i]);
-
-		if (width == 0)
-			continue;
-		if (used > 0 && used + 1 + width > room)
-		{
-			g_string_append_printf(w->out, "\n%*s", (gint)indent, "");
-			used = 0;
-		}
-		else if (used > 0)
-		{
-			g_string_append_c(w->out, ' ');
-			used++;
-		}
-		g_string_append(w->out, words[i]);
-		used += width;
-	}
-}
-
-/* Whether two tables have the same columns, so they can line up. */
-static gboolean
-same_columns(
-	const BusbarBlock *a,
-	const BusbarBlock *b
-){
-	guint i;
-
-	if (a->kind != BUSBAR_BLOCK_TABLE || b->kind != BUSBAR_BLOCK_TABLE || a->columns->len != b->columns->len)
-		return FALSE;
-	for (i = 0; i < a->columns->len; i++)
-		if (strcmp((const gchar *)g_ptr_array_index(a->columns, i), (const gchar *)g_ptr_array_index(b->columns, i)) != 0)
-			return FALSE;
-	return TRUE;
-}
-
-/* A page is often one table in sections: every section gets the widths
- * that fit all of them. */
-static void
-write_table(
-	Writer            *w,
-	BusbarDocument    *document,
-	const BusbarBlock *block
-){
-	guint n = block->columns->len;
-	g_autofree guint *widths = g_new0(guint, n + 1);
-	guint total = 0;
-	guint t;
-	guint i;
-	guint k;
-
-	for (k = 0; k < n; k++)
-		widths[k] = text_width((const gchar *)g_ptr_array_index(block->columns, k));
-	for (t = 0; t < document->blocks->len; t++)
-	{
-		const BusbarBlock *other = (const BusbarBlock *)g_ptr_array_index(document->blocks, t);
-
-		if (!same_columns(block, other))
-			continue;
-		for (i = 0; i < other->rows->len; i++)
-			for (k = 0; k < n && k < ROW(other, i)->cells->len; k++)
-				widths[k] = MAX(widths[k], text_width(CELL(ROW(other, i), k)->text));
-	}
-	for (k = 0; k < n; k++)
-		total += widths[k] + 2;
-	/* too wide: the widest column gives way, a column at a time */
-	while (total > w->width + 2)
-	{
-		guint widest = 0;
-
-		for (k = 1; k < n; k++)
-			if (widths[k] > widths[widest])
-				widest = k;
-		if (widths[widest] <= 8)
-			break;
-		widths[widest]--;
-		total--;
-	}
-
-	/* sections that line up need their column names once */
-	for (t = 0; t < document->blocks->len; t++)
-		if (same_columns(block, (const BusbarBlock *)g_ptr_array_index(document->blocks, t)))
-			break;
-	if (t < document->blocks->len && g_ptr_array_index(document->blocks, t) == (gpointer)block)
-	{
-		start(w, BUSBAR_TONE_DIM, FALSE);
-		for (k = 0; k < n; k++)
-		{
-			append_fitted(w->out, (const gchar *)g_ptr_array_index(block->columns, k), widths[k], k + 1 < n);
-			if (k + 1 < n)
-				g_string_append(w->out, "  ");
-		}
-		stop(w);
-		g_string_append_c(w->out, '\n');
-	}
-	for (i = 0; i < block->rows->len; i++)
-	{
-		const BusbarRow *row = ROW(block, i);
-
-		for (k = 0; k < n && k < row->cells->len; k++)
-		{
-			const BusbarCell *cell = CELL(row, k);
-
-			start(w, cell->tone, FALSE);
-			append_fitted(w->out, cell->text, widths[k], k + 1 < n);
-			stop(w);
-			if (k + 1 < n)
-				g_string_append(w->out, "  ");
-		}
-		/* nobody wants the spaces after a line's last word */
-		if (!w->color)
-			while (w->out->len > 0 && w->out->str[w->out->len - 1] == ' ')
-				g_string_truncate(w->out, w->out->len - 1);
-		g_string_append_c(w->out, '\n');
-	}
-}
-
-static void
-write_facts(
-	Writer            *w,
-	const BusbarBlock *block
-){
-	guint widest = 0;
-	guint i;
-
-	for (i = 0; i < block->rows->len; i++)
-		widest = MAX(widest, text_width(CELL(ROW(block, i), 0)->text));
-	for (i = 0; i < block->rows->len; i++)
-	{
-		const BusbarRow *row = ROW(block, i);
-
-		start(w, BUSBAR_TONE_DIM, FALSE);
-		append_fitted(w->out, CELL(row, 0)->text, widest, TRUE);
-		stop(w);
-		g_string_append(w->out, "  ");
-		start(w, CELL(row, 1)->tone, FALSE);
-		append_wrapped(w, CELL(row, 1)->text, widest + 2);
-		stop(w);
-		g_string_append_c(w->out, '\n');
-	}
-}
-
-static void
-write_list(
-	Writer            *w,
-	const BusbarBlock *block
-){
-	guint i;
-
-	for (i = 0; i < block->rows->len; i++)
-	{
-		const BusbarRow *row = ROW(block, i);
-		BusbarTone tone = CELL(row, 0)->tone;
-
-		start(w, tone, FALSE);
-		g_string_append(w->out, tone == BUSBAR_TONE_BAD ? "✗ " : tone == BUSBAR_TONE_WARNING ? "! " : tone == BUSBAR_TONE_GOOD ? "✓ " : "• ");
-		stop(w);
-		start(w, BUSBAR_TONE_NORMAL, row->cells->len > 1);
-		append_wrapped(w, CELL(row, 0)->text, 2);
-		stop(w);
-		g_string_append_c(w->out, '\n');
-		if (row->cells->len > 1 && *CELL(row, 1)->text != '\0')
-		{
-			g_string_append(w->out, "  ");
-			start(w, BUSBAR_TONE_DIM, FALSE);
-			append_wrapped(w, CELL(row, 1)->text, 2);
-			stop(w);
-			g_string_append_c(w->out, '\n');
-		}
-	}
+		g_string_append(out, plain[tone]);
 }
 
 /**
@@ -314,60 +63,31 @@ busbar_document_to_text(
 	gboolean        color,
 	BusbarTheme    *theme
 ){
-	Writer w;
+	g_autoptr(GPtrArray) lines = busbar_document_layout(self, width);
+	GString *out = g_string_new(NULL);
 	guint i;
 	guint k;
 
-	w.out = g_string_new(NULL);
-	w.width = width > 0 ? MAX(width, 20) : 100000;
-	w.color = color;
-	w.theme = theme;
-	for (i = 0; i < self->blocks->len; i++)
+	for (i = 0; i < lines->len; i++)
 	{
-		const BusbarBlock *block = (const BusbarBlock *)g_ptr_array_index(self->blocks, i);
-		gboolean after_heading = i > 0 && ((const BusbarBlock *)g_ptr_array_index(self->blocks, i - 1))->kind == BUSBAR_BLOCK_HEADING;
+		const BusbarLine *line = (const BusbarLine *)g_ptr_array_index(lines, i);
 
-		if (i > 0 && !after_heading)
-			g_string_append_c(w.out, '\n');
-		switch (block->kind)
+		for (k = 0; k < line->spans->len; k++)
 		{
-		case BUSBAR_BLOCK_HEADING:
-			start(&w, BUSBAR_TONE_ACCENT, TRUE);
-			append_wrapped(&w, block->text, 0);
-			stop(&w);
-			g_string_append_c(w.out, '\n');
-			break;
-		case BUSBAR_BLOCK_TEXT:
-			start(&w, block->tone, FALSE);
-			append_wrapped(&w, block->text, 0);
-			stop(&w);
-			g_string_append_c(w.out, '\n');
-			break;
-		case BUSBAR_BLOCK_TILES:
-			for (k = 0; k < block->rows->len; k++)
-			{
-				g_string_append(w.out, k > 0 ? "   " : "");
-				start(&w, CELL(ROW(block, k), 0)->tone, TRUE);
-				g_string_append(w.out, CELL(ROW(block, k), 0)->text);
-				stop(&w);
-				g_string_append_printf(w.out, " %s", CELL(ROW(block, k), 1)->text);
-			}
-			g_string_append_c(w.out, '\n');
-			break;
-		case BUSBAR_BLOCK_FACTS:
-			write_facts(&w, block);
-			break;
-		case BUSBAR_BLOCK_TABLE:
-			write_table(&w, self, block);
-			break;
-		case BUSBAR_BLOCK_LIST:
-			write_list(&w, block);
-			break;
-		default:
-			break;
+			const BusbarSpan *span = (const BusbarSpan *)g_ptr_array_index(line->spans, k);
+
+			if (color)
+				start(out, theme, span->tone, span->is_bold);
+			g_string_append(out, span->text);
+			if (color)
+				g_string_append(out, "\033[0m");
 		}
+		/* nobody wants the spaces after a line's last word */
+		while (!color && out->len > 0 && out->str[out->len - 1] == ' ')
+			g_string_truncate(out, out->len - 1);
+		g_string_append_c(out, '\n');
 	}
-	return g_string_free_and_steal(w.out);
+	return g_string_free_and_steal(out);
 }
 
 /* ── Markdown and org ────────────────────────────────────────────────── */
@@ -826,7 +546,7 @@ busbar_document_to_csv(
 		if (block->kind == BUSBAR_BLOCK_HEADING)
 			heading = block->text;
 		if (first != NULL)
-			wanted = same_columns(first, block);
+			wanted = busbar_block_has_same_columns(first, block);
 		else
 			wanted = block->kind == BUSBAR_BLOCK_FACTS || block->kind == BUSBAR_BLOCK_TILES || block->kind == BUSBAR_BLOCK_LIST;
 		for (k = 0; wanted && k < block->rows->len; k++)

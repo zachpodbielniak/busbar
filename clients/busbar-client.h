@@ -18,6 +18,7 @@ typedef struct
 {
 	const gchar  *format;	/* NULL when not given */
 	const gchar  *output;	/* NULL for stdout */
+	const gchar  *sort;	/* a column, or -column */
 	const gchar  *theme;	/* NULL when not given */
 	gboolean      show_all;
 	gboolean      show_ids;
@@ -33,6 +34,21 @@ int
 busbar_cli_run(
 	BusbarApp           *app,
 	const ClientOptions *options
+);
+
+/* Only in a build with TUI=1. */
+int
+busbar_tui_run(
+	BusbarApp           *app,
+	const ClientOptions *options
+);
+
+gboolean
+client_parse_page(
+	const ClientOptions  *options,
+	BusbarPage           *page,
+	gchar               **device,
+	gchar               **filter
 );
 
 #endif /* BUSBAR_CLIENT_H */

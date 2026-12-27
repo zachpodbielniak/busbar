@@ -212,6 +212,7 @@ put_device(
 	gboolean            full
 ){
 	const BusbarPort *port = busbar_snapshot_get_port(d->snapshot, device->port);
+	const BusbarDevice *parent = device->parent != NULL ? busbar_snapshot_get_device(d->snapshot, device->parent) : NULL;
 	g_autofree gchar *kind = lower(busbar_kind_get_label(device->kind));
 	g_autofree gchar *bus = lower(busbar_bus_get_label(device->bus));
 	g_autoptr(GPtrArray) notes = NULL;
@@ -233,6 +234,7 @@ put_device(
 	put_bool(d, "connected", device->is_connected);
 	put_bool(d, "hidden", device->is_hidden);
 	put_string(d, "port", port != NULL ? port->name : NULL);
+	put_string(d, "plugged_into", parent != NULL ? parent->handle : NULL);
 	if (!full)
 	{
 		json_builder_end_object(d->json);
@@ -555,6 +557,25 @@ put_fleet(
 	json_builder_end_array(d->json);
 }
 
+/* Every device that matches, hubs included; "plugged_into" makes it a
+ * tree. */
+static void
+put_tree(
+	Data *d
+){
+	guint i;
+
+	begin_array(d, "devices");
+	for (i = 0; i < d->snapshot->devices->len; i++)
+	{
+		const BusbarDevice *device = (const BusbarDevice *)g_ptr_array_index(d->snapshot->devices, i);
+
+		if (busbar_query_matches_device(d->query, d->snapshot, device))
+			put_device(d, device, FALSE);
+	}
+	json_builder_end_array(d->json);
+}
+
 static void
 put_page(
 	Data       *d,
@@ -567,6 +588,9 @@ put_page(
 		break;
 	case BUSBAR_PAGE_DEVICES:
 		put_devices(d, "devices", NULL, FALSE);
+		break;
+	case BUSBAR_PAGE_TREE:
+		put_tree(d);
 		break;
 	case BUSBAR_PAGE_DEVICE:
 		json_builder_set_member_name(d->json, "device");

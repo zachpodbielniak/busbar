@@ -299,6 +299,92 @@ test_text_width(void)
 	}
 }
 
+/* What hangs on what, with a loop that no real computer has. */
+static void
+test_tree(void)
+{
+	static const gchar * const wiring[][2] =
+	{
+		{ "usb:hub", NULL }, { "usb:a", "usb:hub" }, { "usb:b", "usb:hub" }, { "usb:c", "usb:b" }, { "usb:x", "usb:y" }, { "usb:y", "usb:x" },
+		{ "usb:lost", "usb:gone" }
+	};
+	g_autoptr(BusbarSnapshot) snapshot = busbar_snapshot_new();
+	g_autoptr(BusbarState) state = NULL;
+	g_autoptr(BusbarDocument) document = NULL;
+	g_autofree gchar *text = NULL;
+	BusbarPageOptions options = { "c", NULL, FALSE, FALSE, NULL };
+	guint i;
+
+	for (i = 0; i < G_N_ELEMENTS(wiring); i++)
+	{
+		BusbarDevice *device = busbar_device_new(wiring[i][0], wiring[i][0] + 4, BUSBAR_KIND_OTHER, BUSBAR_BUS_USB);
+
+		device->parent = g_strdup(wiring[i][1]);
+		g_ptr_array_add(snapshot->devices, device);
+	}
+	state = busbar_state_new(snapshot, NULL, NULL);
+	document = busbar_page_build(BUSBAR_PAGE_TREE, state, NULL, NULL);
+	text = busbar_document_to_text(document, 0, FALSE, NULL);
+	g_test_message("%s", text);
+	g_assert_nonnull(strstr(text, "\nhub "));
+	g_assert_nonnull(strstr(text, "\n├─ a "));
+	g_assert_nonnull(strstr(text, "\n└─ b "));
+	g_assert_nonnull(strstr(text, "\n   └─ c "));
+	/* its hub is not there: it still is */
+	g_assert_nonnull(strstr(text, "\nlost "));
+
+	/* a match brings along what it hangs on, and nothing else */
+	g_clear_pointer(&document, busbar_document_unref);
+	g_clear_pointer(&text, g_free);
+	document = busbar_page_build(BUSBAR_PAGE_TREE, state, &options, NULL);
+	text = busbar_document_to_text(document, 0, FALSE, NULL);
+	g_assert_nonnull(strstr(text, "\n   └─ c "));
+	g_assert_null(strstr(text, "─ a "));
+}
+
+static void
+test_sort(void)
+{
+	static const gchar * const speeds[] = { "5 Gbps", "-", "480 Mbps", "20 Gbps", "12 Mbps" };
+	g_autoptr(BusbarDocument) document = busbar_document_new("x");
+	GError *error = NULL;
+	guint i;
+
+	for (i = 0; i < G_N_ELEMENTS(speeds); i++)
+	{
+		BusbarBlock *table;
+		BusbarRow *row;
+
+		busbar_document_add_heading(document, 2, "section");
+		table = busbar_document_add_table(document, "Name|Runs at");
+		row = busbar_block_add_row(table, NULL);
+		busbar_row_add_cell(row, "d", BUSBAR_TONE_NORMAL);
+		busbar_row_add_cell(row, speeds[i], BUSBAR_TONE_NORMAL);
+	}
+	g_assert_false(busbar_document_sort(document, "size", &error));
+	g_assert_error(error, BUSBAR_ERROR, BUSBAR_ERROR_INVALID);
+	g_clear_error(&error);
+	for (i = 0; i < 2; i++)
+	{
+		static const gchar * const sorted[] = { "12 Mbps", "480 Mbps", "5 Gbps", "20 Gbps" };
+		const BusbarBlock *table;
+		guint k;
+
+		g_assert_true(busbar_document_sort(document, i == 0 ? "runs at" : "-Runs at", &error));
+		g_assert_no_error(error);
+		g_assert_cmpuint(document->blocks->len, ==, 1);
+		table = (const BusbarBlock *)g_ptr_array_index(document->blocks, 0);
+		g_assert_cmpuint(table->rows->len, ==, 5);
+		for (k = 0; k < 5; k++)
+		{
+			const BusbarRow *row = (const BusbarRow *)g_ptr_array_index(table->rows, k);
+
+			/* what has no speed is last both ways */
+			g_assert_cmpstr(((const BusbarCell *)g_ptr_array_index(row->cells, 1))->text, ==, k == 4 ? "-" : sorted[i == 0 ? k : 3 - k]);
+		}
+	}
+}
+
 int
 main(
 	int    argc,
@@ -315,5 +401,7 @@ main(
 	g_test_add_func("/themes", test_themes);
 	g_test_add_func("/render/escaping", test_escaping);
 	g_test_add_func("/render/width", test_text_width);
+	g_test_add_func("/rules/tree", test_tree);
+	g_test_add_func("/rules/sort", test_sort);
 	return g_test_run();
 }

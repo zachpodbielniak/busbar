@@ -1,0 +1,38 @@
+#+title: Terminal interface
+#+description: Keys, mouse, and how it fits a small screen
+#+authors: Zach Podbielniak
+
+=busbar -b tui [PAGE] [FILTER...]= opens it, on a page and with a filter if you like: =busbar -b tui list is:slow=. To have a bare =busbar= open it, run =busbar config set general.backend tui=.
+
+It follows the hardware: what you plug in appears by itself, and is recorded in the [[file:../history/log.org][event log]] unless another client already does that.
+
+* Keys
+
+=?= shows these at any time.
+
+| Key | Does |
+|-----+------|
+| =j= =k=, arrows, =g= =G=, =C-d= =C-u=, page keys | move |
+| =Tab=, =h= =l=, =1= to =0= | another page |
+| =Enter= | open the device; =Esc= or =q= goes back |
+| =/= | filter as you type, in the [[file:../cli/commands.org][filter language]]; =Esc= takes it back |
+| =s=, =S= | sort by the next column; turn the order around |
+| =a= | list hubs and controllers too |
+| =i= | show serial numbers and addresses |
+| =r= | scan again |
+| =e= | eject a removable drive; asks first |
+| =n= | give the device a name of your own |
+| =p= | say where its port is |
+| =o= | search for it online, in your browser |
+| =x= | export this page or everything; the file's ending picks the format, and an existing file is not replaced without asking |
+| =t= | themes, shown as you move through them |
+| =c= | settings |
+| =q= | quit |
+
+With a mouse: click a page or a row, click a chosen row to open it, and scroll.
+
+* Size and colours
+
+- From 150 columns on, the chosen device is shown beside the list. Under 76 the list of pages goes, and =Tab= changes pages. A table that does not fit loses its last columns; open a device for all of it.
+- A theme's colours are exact on a terminal that can change its palette, and the nearest of 256 elsewhere. The =system= theme uses the terminal's own colours, as does a terminal with fewer than 256.
+- It needs a UTF-8 terminal.

@@ -23,6 +23,7 @@
 #include "fleet/busbar-fleet.h"
 #include "action/busbar-action.h"
 #include "document/busbar-document.h"
+#include "document/busbar-layout.h"
 #include "document/busbar-page.h"
 #include "util/busbar-output.h"
 #include "core/busbar-app.h"

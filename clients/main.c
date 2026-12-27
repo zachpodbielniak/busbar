@@ -11,6 +11,12 @@
 #include <string.h>
 #include <unistd.h>
 
+#ifdef BUSBAR_HAVE_TUI
+#define BACKEND_TUI ", tui"
+#else
+#define BACKEND_TUI ""
+#endif
+
 static gboolean opt_version = FALSE;
 static gboolean opt_license = FALSE;
 static gchar *opt_backend = NULL;
@@ -22,6 +28,7 @@ static const GOptionEntry entries[] =
 	{ "format", 'f', 0, G_OPTION_ARG_STRING, &options.format, "text, md, org, html, json, yaml or csv", "FORMAT" },
 	{ "output", 'o', 0, G_OPTION_ARG_FILENAME, &options.output, "Write to FILE; its ending picks the format", "FILE" },
 	{ "theme", 0, 0, G_OPTION_ARG_STRING, &options.theme, "Colours to use; see `busbar themes`", "NAME" },
+	{ "sort", 's', 0, G_OPTION_ARG_STRING, &options.sort, "Sort by a column; -COLUMN for the largest first", "COLUMN" },
 	{ "all", 'a', 0, G_OPTION_ARG_NONE, &options.show_all, "List hubs and controllers too", NULL },
 	{ "yes", 'y', 0, G_OPTION_ARG_NONE, &options.yes, "Eject without asking", NULL },
 	{ "quiet", 'q', 0, G_OPTION_ARG_NONE, &options.quiet, "Print nothing but errors", NULL },
@@ -134,7 +141,16 @@ run(void)
 		        ? busbar_config_get_text(busbar_app_get_config(app), "general.backend") : "cli";
 	if (strcmp(backend, "cli") == 0)
 		return busbar_cli_run(app, &options);
-	g_printerr("busbar: this build has no backend \"%s\". It has: cli\n", backend);
+#ifdef BUSBAR_HAVE_TUI
+	if (strcmp(backend, "tui") == 0)
+	{
+		if (isatty(STDIN_FILENO) && isatty(STDOUT_FILENO))
+			return busbar_tui_run(app, &options);
+		g_printerr("busbar: the terminal interface needs a terminal\n");
+		return EXIT_USAGE;
+	}
+#endif
+	g_printerr("busbar: this build has no backend \"%s\". It has: cli" BACKEND_TUI "\n", backend);
 	return EXIT_USAGE;
 }
 

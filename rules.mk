@@ -56,7 +56,7 @@ $(OUTDIR)/tests/%: tests/%.c $(LIB_STATIC) $(YAML_GLIB_LIB) $(BUILD_FLAGS_STAMP)
 		$(LDFLAGS_SAN) $(LIB_STATIC) $(YAML_GLIB_LIB) $(LIB_PKG_LIBS) $(OPT_LIBS) -lm
 
 # this one runs the binary
-$(OUTDIR)/tests/test-cli: | $(BIN_TARGET)
+$(OUTDIR)/tests/test-cli $(OUTDIR)/tests/test-tui: | $(BIN_TARGET)
 
 $(WATCH_UNIT): data/busbar-watch.service.in config.mk
 	@mkdir -p $(@D)
